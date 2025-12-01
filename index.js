@@ -3,12 +3,31 @@ const upload = multer({ dest: 'uploads/' });
 
 const express = require('express');
 const app = express();
+const fs = require('fs');
+const axios = require('axios');
 
-app.use(express.json());
+app.post('/upload', upload.single('file'), async (req, res) => {
+  console.log('Received file:', req.file);
 
-app.post('/upload', upload.single('file'), (req, res) => {
-    console.log('Received file:', req.file);
-    res.send('File received');
+  try {
+    const filePath = req.file.path;
+
+    // Send file to n8n webhook
+    const response = await axios.post(
+      'YOUR_N8N_WEBHOOK_URL_HERE',
+      fs.createReadStream(filePath),
+      {
+        headers: {
+          'Content-Type': 'application/octet-stream'
+        }
+      }
+    );
+
+    res.send('File sent to n8n successfully');
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Error sending file to n8n');
+  }
 });
 
 app.listen(3000, () => {
