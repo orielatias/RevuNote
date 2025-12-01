@@ -14,7 +14,7 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 
     // Send file to n8n webhook
     const response = await axios.post(
-      'YOUR_N8N_WEBHOOK_URL_HERE',
+      'https://revunote-n8n.onrender.com/webhook/revunote-intake',
       fs.createReadStream(filePath),
       {
         headers: {
