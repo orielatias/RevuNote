@@ -33,3 +33,20 @@ app.post('/upload', upload.single('file'), async (req, res) => {
 app.listen(3000, () => {
   console.log('Backend running on port 3000');
 });
+const Tesseract = require("tesseract.js");
+
+app.post("/ocr", upload.single("file"), async (req, res) => {
+  try {
+    const filePath = req.file.path;
+
+    const result = await Tesseract.recognize(filePath, "eng");
+    const text = result.data.text;
+
+    console.log("Extracted text:", text);
+
+    res.json({ text });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "OCR failed" });
+  }
+});
