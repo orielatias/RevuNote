@@ -30,10 +30,6 @@ app.post('/upload', upload.single('file'), async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log('Backend running on port 3000');
-});
-const Tesseract = require("tesseract.js");
 
 app.post("/ocr", upload.single("file"), async (req, res) => {
   try {
@@ -50,3 +46,9 @@ app.post("/ocr", upload.single("file"), async (req, res) => {
     res.status(500).json({ error: "OCR failed" });
   }
 });
+
+
+app.listen(3000, () => {
+  console.log('Backend running on port 3000');
+});
+const Tesseract = require("tesseract.js");
