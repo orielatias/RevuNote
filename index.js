@@ -312,7 +312,7 @@ app.post("/upload", upload.single("file"), async (req, res) => {
       <div class="footer-text">
         You'll receive an email once processing is finished.
       </div>
-      <a href="/" class="btn">Upload Another Document</a>
+      <a href="https://www.revunotetyh.space/uploadpage" class="btn">Upload Another Document</a>
     </div>
   </div>
 
