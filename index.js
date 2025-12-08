@@ -12,7 +12,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const N8N_WEBHOOK =
   process.env.N8N_WEBHOOK_URL ||
-  "https://revunote-n8n.onrender.com/webhook/revunote-intake";
+  "https://revunote-n8n.onrender.com/webhook-test/revunote-intake";
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 // -------- Multer setup with validation --------
