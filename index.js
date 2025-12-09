@@ -98,22 +98,6 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
-// ---- Sign Out Handler ----
-// --- Sign out handler ---
-const signOutLink = document.getElementById('signout-link');
-
-if (signOutLink) {
-  signOutLink.onclick = async (e) => {
-    e.preventDefault();
-    try {
-      await supabaseClient.auth.signOut();
-    } catch (err) {
-      console.error('Sign out error:', err);
-    }
-    // Always send user back to auth page
-    window.location.href = '/auth';
-  };
-}
 
 /* ================= UPLOAD PIPELINE ================= */
 
@@ -670,6 +654,22 @@ app.get("/uploadpage", (req, res) => {
   <script>
     const { createClient } = supabase;
     const supabaseClient = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
+
+    // ---- Sign Out Handler ----
+    const signOutLink = document.getElementById('signout-link');
+
+    if (signOutLink) {
+      signOutLink.onclick = async (e) => {
+        e.preventDefault();
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (err) {
+          console.error('Sign out error:', err);
+        }
+        // Always send user back to auth page
+        window.location.href = '/auth';
+      };
+    }
 
     const uploadArea = document.getElementById("upload-area");
     const fileInput = document.getElementById("file-input");
