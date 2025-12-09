@@ -98,6 +98,23 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
+// ---- Sign Out Handler ----
+// --- Sign out handler ---
+const signOutLink = document.getElementById('signout-link');
+
+if (signOutLink) {
+  signOutLink.onclick = async (e) => {
+    e.preventDefault();
+    try {
+      await supabaseClient.auth.signOut();
+    } catch (err) {
+      console.error('Sign out error:', err);
+    }
+    // Always send user back to auth page
+    window.location.href = '/auth';
+  };
+}
+
 /* ================= UPLOAD PIPELINE ================= */
 
 app.post(
@@ -643,7 +660,9 @@ app.get("/uploadpage", (req, res) => {
     <button class="btn" id="upload-btn" style="display: none;">Upload Document</button>
     <div id="error-message" class="error"></div>
     <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e8e3da;">
-      <a href="/auth" style="color: #6b5d4f; font-size: 14px; text-decoration: none;">Sign Out</a>
+      <a id="signout-link" href="#" style="color: #6b5d4f; font-size: 14px; text-decoration: none;">
+        Sign Out
+      </a>
     </div>
   </div>
 
