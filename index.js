@@ -12,17 +12,19 @@ const app = express();
 /* ================= CONFIG ================= */
 
 const PORT = process.env.PORT || 3000;
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 /* ================= SUPABASE ================= */
 
-// For auth verification ONLY
+/**
+ * supabaseAuth: uses ANON KEY, only for verifying JWTs from the browser.
+ * supabaseAdmin: uses SERVICE ROLE KEY, for DB/admin things (not used yet, but ready).
+ */
 const supabaseAuth = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_ANON_KEY
 );
 
-// For DB/admin stuff later
 const supabaseAdmin = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -63,7 +65,7 @@ const upload = multer({
 
     if (mimetype && extname) return cb(null, true);
     cb(new Error("Invalid file type. Only images and PDFs allowed."));
-  }
+  },
 });
 
 /* ================= HELPERS ================= */
@@ -73,7 +75,9 @@ async function cleanupFiles(...pathsToDelete) {
     if (!p) continue;
     try {
       await fs.unlink(p);
-    } catch {}
+    } catch {
+      // ignore cleanup errors
+    }
   }
 }
 
@@ -85,18 +89,21 @@ function formatFileSize(bytes) {
 
 function escapeHtml(text) {
   const map = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;",
   };
-  return String(text).replace(/[&<>"']/g, m => map[m]);
+  return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
 /* ================= UPLOAD PIPELINE ================= */
 
-app.post("/upload", requireAuth, upload.single("file"),
+app.post(
+  "/upload",
+  requireAuth,
+  upload.single("file"),
   async (req, res) => {
     let originalPath, processedPath;
 
@@ -104,54 +111,46 @@ app.post("/upload", requireAuth, upload.single("file"),
       if (!req.file) {
         return res.status(400).json({ error: "No file uploaded" });
       }
-      const mode = req.body.mode || "ocr";
 
       originalPath = req.file.path;
       processedPath = `${originalPath}-processed.png`;
 
-      let text = "";
-      let confidence = 0;
+      // Preprocess for OCR
+      await sharp(originalPath)
+        .grayscale()
+        .threshold(160)
+        .normalize()
+        .toFile(processedPath);
 
-      if (mode === "ocr") {
-        await sharp(originalPath)
-          .grayscale()
-          .threshold(160)
-          .normalize()
-          .toFile(processedPath);
+      // OCR
+      const result = await Tesseract.recognize(processedPath, "eng+heb", {
+        textord_heavy_nr: 1,
+        preserve_interword_spaces: 1,
+      });
 
-        const result = await Tesseract.recognize(
-          processedPath,
-          "eng+heb",
-          {
-            textord_heavy_nr: 1,
-            preserve_interword_spaces: 1
-          }
-        );
-
-        text = result.data.text;
-        confidence = Math.round(result.data.confidence || 0);
-      }
+      const text = result.data.text;
+      const confidence = Math.round(result.data.confidence || 0);
 
       // Send to n8n webhook
       await axios.post(
         process.env.N8N_WEBHOOK_URL,
         {
-          mode,
           text,
           confidence,
           filename: req.file.originalname,
           userId: req.user.id,
           userEmail: req.user.email,
           mimeType: req.file.mimetype,
-          wordCount: text ? text.split(/\s+/).filter(Boolean).length : 0
+          wordCount: text.split(/\s+/).filter(Boolean).length,
         },
+        { timeout: 30000 }
+      );
 
       // Safe data for HTML
       const safeFilename = escapeHtml(req.file.originalname);
       const safeFilesize = formatFileSize(req.file.size);
 
-      res.send(`
-<!DOCTYPE html>
+      res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -178,14 +177,18 @@ app.post("/upload", requireAuth, upload.single("file"),
       border-top: 3px solid #2c2416;
     }
     .status {
-      color: #2c5f2d;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.5px;
       text-transform: uppercase;
       margin-bottom: 24px;
     }
-    .status.warning { color: #8b6914; }
+    .status.ok {
+      color: #2c5f2d;
+    }
+    .status.warning {
+      color: #8b6914;
+    }
     h1 {
       color: #2c2416;
       font-size: 32px;
@@ -283,8 +286,8 @@ app.post("/upload", requireAuth, upload.single("file"),
 </head>
 <body>
   <div class="card">
-    <div class="status ${confidence < 70 ? 'warning' : ''}">
-      ${confidence < 70 ? 'Upload Received — Low OCR Confidence' : '✓ Upload Received'}
+    <div class="status ${confidence < 70 ? "warning" : "ok"}">
+      ${confidence < 70 ? "Upload Received — Low OCR Confidence" : "Upload Received"}
     </div>
     <h1>Your document is being processed</h1>
     <p class="subtitle">
@@ -304,15 +307,19 @@ app.post("/upload", requireAuth, upload.single("file"),
         <span class="meta-value">${confidence}%</span>
       </div>
       <div class="confidence-bar">
-        <div class="confidence-fill ${confidence < 60 ? 'low' : confidence < 80 ? 'medium' : ''}" style="width: 0%"></div>
+        <div class="confidence-fill ${confidence < 60 ? "low" : confidence < 80 ? "medium" : ""}" style="width: 0%"></div>
       </div>
     </div>
-    ${confidence < 70 ? `
+    ${
+      confidence < 70
+        ? `
     <div class="warning-box">
       <strong>Low OCR Confidence Detected</strong><br>
       The text extraction confidence is ${confidence}%. This may indicate handwriting, poor image quality, or mixed languages. Please review the results carefully.
     </div>
-    ` : ''}
+    `
+        : ""
+    }
     <div class="footer">
       <div class="footer-text">
         You'll receive an email once processing is finished.
@@ -326,13 +333,12 @@ app.post("/upload", requireAuth, upload.single("file"),
     }, 100);
   </script>
 </body>
-</html>
-      `);
+</html>`);
     } catch (err) {
       console.error("Upload error:", err);
       res.status(500).json({
         error: "Upload failed",
-        message: err.message
+        message: err.message,
       });
     } finally {
       await cleanupFiles(originalPath, processedPath);
@@ -348,11 +354,10 @@ app.get("/auth", (req, res) => {
   const baseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
 
   if (!supabaseUrl || !supabaseAnonKey) {
-    return res.status(500).send('Server configuration error');
+    return res.status(500).send("Server configuration error");
   }
 
-  res.send(`
-<!DOCTYPE html>
+  res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -502,8 +507,8 @@ app.get("/auth", (req, res) => {
           options: {
             redirectTo: "${baseUrl}/uploadpage",
             queryParams: {
-              access_type: 'offline',
-              prompt: 'consent',
+              access_type: "offline",
+              prompt: "consent"
             }
           }
         });
@@ -524,21 +529,19 @@ app.get("/auth", (req, res) => {
     });
 
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' && session) {
+      if (event === "SIGNED_IN" && session) {
         window.location.href = "${baseUrl}/uploadpage";
       }
     });
   </script>
 </body>
-</html>
-  `);
+</html>`);
 });
 
 /* ================= UPLOAD PAGE (PLACEHOLDER) ================= */
 
 app.get("/uploadpage", (req, res) => {
-  res.send(`
-<!DOCTYPE html>
+  res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -632,13 +635,6 @@ app.get("/uploadpage", (req, res) => {
 <body>
   <div class="container">
     <h1>Upload Your Document</h1>
-    <label style="display:block; margin-bottom:20px; color:#6b5d4f; font-size:14px;">
-      Processing mode:
-      <select id="upload-mode" style="margin-left:8px;">
-        <option value="ocr" selected>Extract text (OCR)</option>
-        <option value="raw">Store image only (diagram)</option>
-      </select>
-    </label>
     <div class="upload-area" id="upload-area">
       <div class="upload-text">Drop your file here or click to browse</div>
       <div class="upload-hint">Supported: JPG, PNG, PDF (Max 10MB)</div>
@@ -656,16 +652,16 @@ app.get("/uploadpage", (req, res) => {
     const { createClient } = supabase;
     const supabaseClient = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
 
-    const uploadArea = document.getElementById('upload-area');
-    const fileInput = document.getElementById('file-input');
-    const uploadBtn = document.getElementById('upload-btn');
-    const errorDiv = document.getElementById('error-message');
+    const uploadArea = document.getElementById("upload-area");
+    const fileInput = document.getElementById("file-input");
+    const uploadBtn = document.getElementById("upload-btn");
+    const errorDiv = document.getElementById("error-message");
     let selectedFile = null;
 
     // Check authentication
     supabaseClient.auth.getSession().then(({ data: { session } }) => {
       if (!session) {
-        window.location.href = '/auth';
+        window.location.href = "/auth";
       }
     });
 
@@ -678,68 +674,66 @@ app.get("/uploadpage", (req, res) => {
           <div class="upload-text">✓ \${selectedFile.name}</div>
           <div class="upload-hint">\${(selectedFile.size / 1024 / 1024).toFixed(2)} MB</div>
         \`;
-        uploadBtn.style.display = 'inline-block';
+        uploadBtn.style.display = "inline-block";
       }
     };
 
     uploadBtn.onclick = async () => {
       if (!selectedFile) return;
 
-      errorDiv.style.display = 'none';
+      errorDiv.style.display = "none";
       uploadBtn.disabled = true;
-      uploadBtn.textContent = 'Uploading...';
+      uploadBtn.textContent = "Uploading...";
 
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session) {
-          throw new Error('Not authenticated');
+          throw new Error("Not authenticated");
         }
 
-        const mode = document.getElementById('upload-mode').value;
-
         const formData = new FormData();
-        formData.append('file', selectedFile);
-        formData.append('mode', mode);
+        formData.append("file", selectedFile);
 
-        const response = await fetch('/upload', {
-          method: 'POST',
+        const response = await fetch("/upload", {
+          method: "POST",
           headers: {
-            'Authorization': \`Bearer \${session.access_token}\`
+            Authorization: \`Bearer \${session.access_token}\`,
           },
-          body: formData
+          body: formData,
         });
 
         if (!response.ok) {
           const error = await response.json();
-          throw new Error(error.error || 'Upload failed');
+          throw new Error(error.error || "Upload failed");
         }
 
         // Success - response is HTML page
+        const html = await response.text();
         document.open();
-        document.write(await response.text());
+        document.write(html);
         document.close();
       } catch (error) {
-        console.error('Upload error:', error);
+        console.error("Upload error:", error);
         errorDiv.textContent = error.message;
-        errorDiv.style.display = 'block';
+        errorDiv.style.display = "block";
         uploadBtn.disabled = false;
-        uploadBtn.textContent = 'Upload Document';
+        uploadBtn.textContent = "Upload Document";
       }
     };
 
     // Drag and drop
     uploadArea.ondragover = (e) => {
       e.preventDefault();
-      uploadArea.classList.add('dragover');
+      uploadArea.classList.add("dragover");
     };
 
     uploadArea.ondragleave = () => {
-      uploadArea.classList.remove('dragover');
+      uploadArea.classList.remove("dragover");
     };
 
     uploadArea.ondrop = (e) => {
       e.preventDefault();
-      uploadArea.classList.remove('dragover');
+      uploadArea.classList.remove("dragover");
       const file = e.dataTransfer.files[0];
       if (file) {
         selectedFile = file;
@@ -748,13 +742,12 @@ app.get("/uploadpage", (req, res) => {
           <div class="upload-text">✓ \${file.name}</div>
           <div class="upload-hint">\${(file.size / 1024 / 1024).toFixed(2)} MB</div>
         \`;
-        uploadBtn.style.display = 'inline-block';
+        uploadBtn.style.display = "inline-block";
       }
     };
   </script>
 </body>
-</html>
-  `);
+</html>`);
 });
 
 /* ================= HEALTH ================= */
@@ -769,7 +762,9 @@ app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
-        error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024}MB`
+        error: `File too large. Maximum size is ${
+          MAX_FILE_SIZE / 1024 / 1024
+        }MB`,
       });
     }
     return res.status(400).json({ error: err.message });
@@ -799,3 +794,4 @@ process.on("SIGTERM", () => {
     console.log("Server closed");
     process.exit(0);
   });
+});
