@@ -689,19 +689,20 @@ app.get("/uploadpage", (req, res) => {
     //   }
     // });
 
-    let authChecked = false;
+    // Check authentication (debug version)
+    (async () => {
+      const { data, error } = await supabaseClient.auth.getSession();
+      console.log("INITIAL SESSION ON /uploadpage:", data, "ERROR:", error);
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      console.log("Auth event:", event, session);
-
-      if (!authChecked) {
-        authChecked = true;
-
-        if (!session) {
-          window.location.href = "/auth";
+      // For now, DON'T auto-redirect – just show a message if not logged in.
+      if (!data?.session) {
+        const errorDiv = document.getElementById("error-message");
+        if (errorDiv) {
+          errorDiv.textContent = "No active session detected. If you just logged in, try refreshing this page.";
+          errorDiv.style.display = "block";
         }
       }
-    });
+    })();
 
     uploadArea.onclick = () => fileInput.click();
 
