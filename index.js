@@ -655,6 +655,11 @@ app.get("/uploadpage", (req, res) => {
     const { createClient } = supabase;
     const supabaseClient = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
 
+    // Debug: see what session we have on /uploadpage
+    supabaseClient.auth.getSession().then(({ data, error }) => {
+      console.log("DEBUG /uploadpage session:", data, "error:", error);
+    });
+
     // ---- Sign Out Handler ----
     const signOutLink = document.getElementById('signout-link');
 
