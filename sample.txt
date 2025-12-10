@@ -1,0 +1,38 @@
+<!-- Supabase Auth -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<div style="text-align:center; margin-top:80px;">
+  <h1 style="margin-bottom:16px;">Sign in to RevuNote</h1>
+  <p style="margin-bottom:32px;">Continue with Google to upload and organize your notes</p>
+
+  <button
+    id="google-login"
+    style="
+      padding:14px 28px;
+      font-size:16px;
+      background:#2c2416;
+      color:white;
+      border:none;
+      cursor:pointer;
+      border-radius:4px;
+    "
+  >
+    Sign in with Google
+  </button>
+</div>
+
+<script>
+  const supabase = supabase.createClient(
+    "project URl",
+    "anon"
+  );
+
+  document.getElementById("google-login").onclick = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/uploadpage"
+      }
+    });
+  };
+</script>
