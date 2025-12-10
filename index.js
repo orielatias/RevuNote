@@ -683,9 +683,23 @@ app.get("/uploadpage", (req, res) => {
     let selectedFile = null;
 
     // Check authentication
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      if (!session) {
-        window.location.href = "/auth";
+    // supabaseClient.auth.getSession().then(({ data: { session } }) => {
+    //   if (!session) {
+    //     window.location.href = "/auth";
+    //   }
+    // });
+
+    let authChecked = false;
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      console.log("Auth event:", event, session);
+
+      if (!authChecked) {
+        authChecked = true;
+
+        if (!session) {
+          window.location.href = "/auth";
+        }
       }
     });
 
