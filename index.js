@@ -483,7 +483,17 @@ app.get("/auth", (req, res) => {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
-    const supabaseClient = createClient("${supabaseUrl}", "${supabaseAnonKey}");
+    const supabaseClient = createClient(
+      "${supabaseUrl}",
+      "${supabaseAnonKey}",
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          storage: window.localStorage
+        }
+      }
+    );
     const errorDiv = document.getElementById("error-message");
     const loginBtn = document.getElementById("google-login");
     const btnText = document.getElementById("btn-text");
@@ -653,8 +663,17 @@ app.get("/uploadpage", (req, res) => {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
-    const supabaseClient = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
-
+    const supabaseClient = createClient(
+      "${process.env.SUPABASE_URL}",
+      "${process.env.SUPABASE_ANON_KEY}",
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          storage: window.localStorage
+        }
+      }
+    );
     // Debug: see what session we have on /uploadpage
     supabaseClient.auth.getSession().then(({ data, error }) => {
       console.log("DEBUG /uploadpage session:", data, "error:", error);
