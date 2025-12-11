@@ -445,114 +445,225 @@ app.get("/auth", (req, res) => {
 });
 
 /* ================= UPLOAD PAGE ================= */
+
 app.get("/uploadpage", (req, res) => {
   res.send(`<!DOCTYPE html>
 <html lang="en">
-<head> ... </head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload - RevuNote</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f5f1e8 0%, #e8dcc8 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      background: white;
+      max-width: 600px;
+      width: 100%;
+      padding: 48px;
+      border-radius: 2px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 20px 60px rgba(0,0,0,0.08);
+      border-top: 3px solid #2c2416;
+      text-align: center;
+    }
+    h1 {
+      color: #2c2416;
+      font-size: 28px;
+      font-weight: 300;
+      margin-bottom: 32px;
+    }
+    .upload-area {
+      border: 2px dashed #d1c7b8;
+      border-radius: 2px;
+      padding: 60px 20px;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .upload-area:hover {
+      border-color: #2c2416;
+      background: #fafaf8;
+    }
+    input[type="file"] { display: none; }
+    .upload-text {
+      color: #6b5d4f;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .upload-hint {
+      color: #a89680;
+      font-size: 13px;
+    }
+    .btn {
+      padding: 14px 32px;
+      background: #2c2416;
+      color: white;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: #3d3222;
+    }
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 2px;
+      margin-top: 20px;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
 <body>
-  <!-- HTML omitted for brevity -->
+  <div class="container">
+    <h1>Upload Your Document</h1>
+    <div class="upload-area" id="upload-area">
+      <div class="upload-text">Drop your file here or click to browse</div>
+      <div class="upload-hint">Supported: JPG, PNG, PDF (Max 10MB)</div>
+      <input type="file" id="file-input" accept="image/*,application/pdf" />
+    </div>
+    <button class="btn" id="upload-btn" style="display:none;">Upload Document</button>
+    <div id="error-message" class="error"></div>
+    <div style="margin-top:32px;padding-top:24px;border-top:1px solid #e8e3da;">
+      <a id="signout" href="#" style="color:#6b5d4f;font-size:14px;text-decoration:none;">Sign Out</a>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
     const client = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
-
     const uploadArea = document.getElementById("upload-area");
     const fileInput = document.getElementById("file-input");
     const uploadBtn = document.getElementById("upload-btn");
     const errorDiv = document.getElementById("error-message");
-    const signoutLink = document.getElementById("signout");
     let selectedFile = null;
 
-    // 1) Exchange code for session ONCE on page load
+    document.getElementById("signout").onclick = async (e) => {
+      e.preventDefault();
+      await client.auth.signOut();
+      window.location.href = "/auth";
+    };
+
     (async () => {
-      try {
-        // If this is a Google callback, this will set the session.
-        await client.auth.exchangeCodeForSession(window.location.href);
-      } catch (e) {
-        console.log("exchangeCodeForSession error (can be harmless if no code):", e.message);
-      }
-
-      // 2) Wait for a session
-      async function waitForSession(maxTries = 25, delay = 150) {
-        for (let i = 0; i < maxTries; i++) {
-          const { data: { session } } = await client.auth.getSession();
-          if (session) return session;
-          await new Promise((r) => setTimeout(r, delay));
+      // Listen for auth state changes - this handles OAuth callbacks
+      let isAuthenticating = true;
+      
+      client.auth.onAuthStateChange((event, session) => {
+        console.log("Auth event:", event, "Has session:", !!session);
+        
+        if (event === "SIGNED_IN" && session) {
+          console.log("Successfully signed in!");
+          isAuthenticating = false;
+          errorDiv.style.display = "none";
+        } else if (event === "SIGNED_OUT") {
+          window.location.href = "/auth";
         }
-        return null;
-      }
+      });
 
-      const session = await waitForSession();
+      // Wait a moment for OAuth callback to be processed
+      await new Promise(resolve => setTimeout(resolve, 500));
 
+      const { data: { session } } = await client.auth.getSession();
+      console.log("Session check:", !!session);
+      
       if (!session) {
-        errorDiv.textContent = "Session could not be established. Please sign in again.";
+        // Still no session after waiting - show message and redirect
+        errorDiv.textContent = "Authentication failed. Redirecting to login...";
         errorDiv.style.display = "block";
-        setTimeout(() => window.location.href = "/auth", 1200);
-        return;
-      }
-
-      console.log("User session active:", session.user.email);
-      errorDiv.style.display = "none";
-
-      // 3) Now wire up signout and upload handlers
-
-      signoutLink.onclick = async (e) => {
-        e.preventDefault();
-        await client.auth.signOut();
-        window.location.href = "/auth";
-      };
-
-      uploadArea.onclick = () => fileInput.click();
-
-      fileInput.onchange = (e) => {
-        selectedFile = e.target.files[0];
-        if (selectedFile) {
-          uploadArea.innerHTML =
-            '<div class="upload-text">✓ ' + selectedFile.name + '</div>' +
-            '<div class="upload-hint">' + (selectedFile.size/1024/1024).toFixed(2) + ' MB</div>';
-          uploadBtn.style.display = "inline-block";
-        }
-      };
-
-      uploadBtn.onclick = async () => {
-        if (!selectedFile) return;
+        
+        setTimeout(() => {
+          if (!isAuthenticating) return; // Don't redirect if auth succeeded
+          window.location.href = "/auth";
+        }, 2000);
+      } else {
+        // Session exists, hide any error messages
+        isAuthenticating = false;
         errorDiv.style.display = "none";
-        uploadBtn.disabled = true;
-        uploadBtn.textContent = "Uploading...";
-
-        try {
-          const { data: { session: freshSession } } = await client.auth.getSession();
-          if (!freshSession) throw new Error("Not authenticated");
-
-          const formData = new FormData();
-          formData.append("file", selectedFile);
-
-          const response = await fetch("/upload", {
-            method: "POST",
-            headers: { Authorization: "Bearer " + freshSession.access_token },
-            body: formData,
-          });
-
-          if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || "Upload failed");
-          }
-
-          const html = await response.text();
-          document.open();
-          document.write(html);
-          document.close();
-        } catch (err) {
-          console.error("Upload error:", err);
-          errorDiv.textContent = err.message;
-          errorDiv.style.display = "block";
-          uploadBtn.disabled = false;
-          uploadBtn.textContent = "Upload Document";
-        }
-      };
-
-      // Drag-and-drop handlers remain the same...
+      }
     })();
+
+    uploadArea.onclick = () => fileInput.click();
+
+    fileInput.onchange = (e) => {
+      selectedFile = e.target.files[0];
+      if (selectedFile) {
+        uploadArea.innerHTML = \`<div class="upload-text">✓ \${selectedFile.name}</div><div class="upload-hint">\${(selectedFile.size/1024/1024).toFixed(2)} MB</div>\`;
+        uploadBtn.style.display = "block";
+      }
+    };
+
+    uploadBtn.onclick = async () => {
+      if (!selectedFile) return;
+      errorDiv.style.display = "none";
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Uploading...";
+
+      try {
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) throw new Error("Not authenticated");
+
+        const formData = new FormData();
+        formData.append("file", selectedFile);
+
+        const response = await fetch("/upload", {
+          method: "POST",
+          headers: { Authorization: \`Bearer \${session.access_token}\` },
+          body: formData
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Upload failed");
+        }
+
+        document.open();
+        document.write(await response.text());
+        document.close();
+      } catch (error) {
+        errorDiv.textContent = error.message;
+        errorDiv.style.display = "block";
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = "Upload Document";
+      }
+    };
+
+    uploadArea.ondragover = (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = "#2c2416";
+      uploadArea.style.background = "#fafaf8";
+    };
+
+    uploadArea.ondragleave = () => {
+      uploadArea.style.borderColor = "#d1c7b8";
+      uploadArea.style.background = "white";
+    };
+
+    uploadArea.ondrop = (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = "#d1c7b8";
+      uploadArea.style.background = "white";
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        selectedFile = file;
+        fileInput.files = e.dataTransfer.files;
+        uploadArea.innerHTML = \`<div class="upload-text">✓ \${file.name}</div><div class="upload-hint">\${(file.size/1024/1024).toFixed(2)} MB</div>\`;
+        uploadBtn.style.display = "block";
+      }
+    };
   </script>
 </body>
 </html>`);
