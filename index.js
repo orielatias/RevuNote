@@ -559,24 +559,24 @@ app.get("/uploadpage", (req, res) => {
     };
 
     (async () => {
-      client.auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_OUT" || (!session && event !== "INITIAL_SESSION")) {
-          window.location.href = "/auth";
+      // Wait for Supabase to process the OAuth callback token
+      async function waitForSession(maxRetries = 20, delay = 150) {
+        for (let i = 0; i < maxRetries; i++) {
+          const { data: { session } } = await client.auth.getSession();
+          if (session) return session;
+          await new Promise(resolve => setTimeout(resolve, delay));
         }
-      });
+        return null;
+      }
 
-      const { data: { session } } = await client.auth.getSession();
+      const session = await waitForSession();
+
       if (!session) {
-        errorDiv.textContent = "Authenticating...";
+        errorDiv.textContent = "Session could not be established. Please sign in again.";
         errorDiv.style.display = "block";
-        setTimeout(async () => {
-          const { data: { session: retry } } = await client.auth.getSession();
-          if (!retry) {
-            window.location.href = "/auth";
-          } else {
-            errorDiv.style.display = "none";
-          }
-        }, 1000);
+        setTimeout(() => window.location.href = "/auth", 1200);
+      } else {
+        errorDiv.style.display = "none";
       }
     })();
 
