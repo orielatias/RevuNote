@@ -16,10 +16,6 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 /* ================= SUPABASE ================= */
 
-/**
- * supabaseAuth: uses ANON KEY, only for verifying JWTs from the browser.
- * supabaseAdmin: uses SERVICE ROLE KEY, for DB/admin things (not used yet, but ready).
- */
 const supabaseAuth = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_ANON_KEY
@@ -97,7 +93,6 @@ function escapeHtml(text) {
   };
   return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
-
 
 /* ================= UPLOAD PIPELINE ================= */
 
@@ -184,12 +179,8 @@ app.post(
       text-transform: uppercase;
       margin-bottom: 24px;
     }
-    .status.ok {
-      color: #2c5f2d;
-    }
-    .status.warning {
-      color: #8b6914;
-    }
+    .status.ok { color: #2c5f2d; }
+    .status.warning { color: #8b6914; }
     h1 {
       color: #2c2416;
       font-size: 32px;
@@ -483,17 +474,7 @@ app.get("/auth", (req, res) => {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
-    const supabaseClient = createClient(
-      "${supabaseUrl}",
-      "${supabaseAnonKey}",
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          storage: window.localStorage
-        }
-      }
-    );
+    const supabaseClient = createClient("${supabaseUrl}", "${supabaseAnonKey}");
     const errorDiv = document.getElementById("error-message");
     const loginBtn = document.getElementById("google-login");
     const btnText = document.getElementById("btn-text");
@@ -549,7 +530,7 @@ app.get("/auth", (req, res) => {
 </html>`);
 });
 
-/* ================= UPLOAD PAGE (PLACEHOLDER) ================= */
+/* ================= UPLOAD PAGE ================= */
 
 app.get("/uploadpage", (req, res) => {
   res.send(`<!DOCTYPE html>
@@ -665,61 +646,61 @@ app.get("/uploadpage", (req, res) => {
     const { createClient } = supabase;
     const supabaseClient = createClient(
       "${process.env.SUPABASE_URL}",
-      "${process.env.SUPABASE_ANON_KEY}",
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          storage: window.localStorage
-        }
-      }
+      "${process.env.SUPABASE_ANON_KEY}"
     );
-    // Debug: see what session we have on /uploadpage
-    supabaseClient.auth.getSession().then(({ data, error }) => {
-      console.log("DEBUG /uploadpage session:", data, "error:", error);
-    });
-
-    // ---- Sign Out Handler ----
-    const signOutLink = document.getElementById('signout-link');
-
-    if (signOutLink) {
-      signOutLink.onclick = async (e) => {
-        e.preventDefault();
-        try {
-          await supabaseClient.auth.signOut();
-        } catch (err) {
-          console.error('Sign out error:', err);
-        }
-        // Always send user back to auth page
-        window.location.href = '/auth';
-      };
-    }
 
     const uploadArea = document.getElementById("upload-area");
     const fileInput = document.getElementById("file-input");
     const uploadBtn = document.getElementById("upload-btn");
     const errorDiv = document.getElementById("error-message");
+    const signOutLink = document.getElementById("signout-link");
     let selectedFile = null;
 
-    // Check authentication
-    // supabaseClient.auth.getSession().then(({ data: { session } }) => {
-    //   if (!session) {
-    //     window.location.href = "/auth";
-    //   }
-    // });
+    // Sign out handler
+    signOutLink.onclick = async (e) => {
+      e.preventDefault();
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (err) {
+        console.error("Sign out error:", err);
+      }
+      window.location.href = "/auth";
+    };
 
-    // Check authentication (debug version)
+    // Check authentication with OAuth callback handling
     (async () => {
-      const { data, error } = await supabaseClient.auth.getSession();
-      console.log("INITIAL SESSION ON /uploadpage:", data, "ERROR:", error);
+      // Listen for auth state changes (handles OAuth callbacks automatically)
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        console.log("Auth event:", event, "Session:", !!session);
 
-      // For now, DON'T auto-redirect – just show a message if not logged in.
-      if (!data?.session) {
-        const errorDiv = document.getElementById("error-message");
-        if (errorDiv) {
-          errorDiv.textContent = "No active session detected. If you just logged in, try refreshing this page.";
-          errorDiv.style.display = "block";
+        if (event === "SIGNED_IN" && session) {
+          console.log("User signed in successfully!");
+        } else if (event === "SIGNED_OUT" || (!session && event !== "INITIAL_SESSION")) {
+          console.log("No session, redirecting to login");
+          window.location.href = "/auth";
         }
+      });
+
+      // Check current session
+      const { data: { session }, error } = await supabaseClient.auth.getSession();
+      console.log("Initial session check:", !!session, "Error:", error);
+
+      if (!session) {
+        errorDiv.textContent = "Authenticating... Please wait.";
+        errorDiv.style.display = "block";
+
+        // Wait a moment for OAuth callback to process
+        setTimeout(async () => {
+          const { data: { session: retrySession } } = await supabaseClient.auth.getSession();
+          if (!retrySession) {
+            errorDiv.textContent = "Not authenticated. Redirecting to login...";
+            setTimeout(() => {
+              window.location.href = "/auth";
+            }, 1500);
+          } else {
+            errorDiv.style.display = "none";
+          }
+        }, 1000);
       }
     })();
 
@@ -820,36 +801,7 @@ app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({
-        error: `File too large. Maximum size is ${
-          MAX_FILE_SIZE / 1024 / 1024
-        }MB`,
+        error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024}MB`,
       });
     }
-    return res.status(400).json({ error: err.message });
-  }
-
-  console.error("Unhandled error:", err);
-  res.status(500).json({ error: "Internal server error" });
-});
-
-app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
-});
-
-/* ================= START ================= */
-
-// Ensure uploads directory exists
-fs.mkdir(path.join(__dirname, "uploads"), { recursive: true }).catch(() => {});
-
-const server = app.listen(PORT, () => {
-  console.log(`RevuNote backend running on port ${PORT}`);
-});
-
-// Graceful shutdown
-process.on("SIGTERM", () => {
-  console.log("SIGTERM received, shutting down gracefully...");
-  server.close(() => {
-    console.log("Server closed");
-    process.exit(0);
-  });
-});
+    return res.
