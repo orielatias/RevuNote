@@ -96,57 +96,49 @@ function escapeHtml(text) {
 
 /* ================= UPLOAD PIPELINE ================= */
 
-app.post(
-  "/upload",
-  requireAuth,
-  upload.single("file"),
-  async (req, res) => {
-    let originalPath, processedPath;
+app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
+  let originalPath, processedPath;
 
-    try {
-      if (!req.file) {
-        return res.status(400).json({ error: "No file uploaded" });
-      }
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
 
-      originalPath = req.file.path;
-      processedPath = `${originalPath}-processed.png`;
+    originalPath = req.file.path;
+    processedPath = `${originalPath}-processed.png`;
 
-      // Preprocess for OCR
-      await sharp(originalPath)
-        .grayscale()
-        .threshold(160)
-        .normalize()
-        .toFile(processedPath);
+    await sharp(originalPath)
+      .grayscale()
+      .threshold(160)
+      .normalize()
+      .toFile(processedPath);
 
-      // OCR
-      const result = await Tesseract.recognize(processedPath, "eng+heb", {
-        textord_heavy_nr: 1,
-        preserve_interword_spaces: 1,
-      });
+    const result = await Tesseract.recognize(processedPath, "eng+heb", {
+      textord_heavy_nr: 1,
+      preserve_interword_spaces: 1,
+    });
 
-      const text = result.data.text;
-      const confidence = Math.round(result.data.confidence || 0);
+    const text = result.data.text;
+    const confidence = Math.round(result.data.confidence || 0);
 
-      // Send to n8n webhook
-      await axios.post(
-        process.env.N8N_WEBHOOK_URL,
-        {
-          text,
-          confidence,
-          filename: req.file.originalname,
-          userId: req.user.id,
-          userEmail: req.user.email,
-          mimeType: req.file.mimetype,
-          wordCount: text.split(/\s+/).filter(Boolean).length,
-        },
-        { timeout: 30000 }
-      );
+    await axios.post(
+      process.env.N8N_WEBHOOK_URL,
+      {
+        text,
+        confidence,
+        filename: req.file.originalname,
+        userId: req.user.id,
+        userEmail: req.user.email,
+        mimeType: req.file.mimetype,
+        wordCount: text.split(/\s+/).filter(Boolean).length,
+      },
+      { timeout: 30000 }
+    );
 
-      // Safe data for HTML
-      const safeFilename = escapeHtml(req.file.originalname);
-      const safeFilesize = formatFileSize(req.file.size);
+    const safeFilename = escapeHtml(req.file.originalname);
+    const safeFilesize = formatFileSize(req.file.size);
 
-      res.send(`<!DOCTYPE html>
+    res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -198,7 +190,6 @@ app.post(
       border: 1px solid #e8e3da;
       padding: 24px;
       margin-bottom: 32px;
-      font-size: 14px;
     }
     .meta-row {
       display: flex;
@@ -211,10 +202,9 @@ app.post(
       color: #6b5d4f;
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.3px;
     }
     .meta-value {
-      font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+      font-family: monospace;
       font-size: 13px;
       color: #2c2416;
     }
@@ -238,7 +228,6 @@ app.post(
       margin-bottom: 32px;
       color: #5d4a1f;
       font-size: 14px;
-      line-height: 1.6;
     }
     .footer {
       border-top: 1px solid #e8e3da;
@@ -260,19 +249,10 @@ app.post(
       font-size: 13px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      border: 1px solid #2c2416;
       border-radius: 2px;
-      transition: all 0.3s ease;
     }
     .btn:hover {
       background: #3d3222;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(44, 36, 22, 0.15);
-    }
-    @media (max-width: 640px) {
-      body { padding: 20px 12px; }
-      .card { padding: 32px 24px; }
-      h1 { font-size: 26px; }
     }
   </style>
 </head>
@@ -282,9 +262,7 @@ app.post(
       ${confidence < 70 ? "Upload Received — Low OCR Confidence" : "Upload Received"}
     </div>
     <h1>Your document is being processed</h1>
-    <p class="subtitle">
-      We're extracting and organizing your notes. You'll be notified when processing is complete.
-    </p>
+    <p class="subtitle">We're extracting and organizing your notes.</p>
     <div class="meta">
       <div class="meta-row">
         <span class="meta-label">Document</span>
@@ -299,23 +277,12 @@ app.post(
         <span class="meta-value">${confidence}%</span>
       </div>
       <div class="confidence-bar">
-        <div class="confidence-fill ${confidence < 60 ? "low" : confidence < 80 ? "medium" : ""}" style="width: 0%"></div>
+        <div class="confidence-fill ${confidence < 60 ? "low" : confidence < 80 ? "medium" : ""}" style="width:0%"></div>
       </div>
     </div>
-    ${
-      confidence < 70
-        ? `
-    <div class="warning-box">
-      <strong>Low OCR Confidence Detected</strong><br>
-      The text extraction confidence is ${confidence}%. This may indicate handwriting, poor image quality, or mixed languages. Please review the results carefully.
-    </div>
-    `
-        : ""
-    }
+    ${confidence < 70 ? `<div class="warning-box">Low OCR confidence detected (${confidence}%).</div>` : ""}
     <div class="footer">
-      <div class="footer-text">
-        You'll receive an email once processing is finished.
-      </div>
+      <div class="footer-text">You'll receive an email once processing is finished.</div>
       <a href="/uploadpage" class="btn">Upload Another Document</a>
     </div>
   </div>
@@ -326,17 +293,13 @@ app.post(
   </script>
 </body>
 </html>`);
-    } catch (err) {
-      console.error("Upload error:", err);
-      res.status(500).json({
-        error: "Upload failed",
-        message: err.message,
-      });
-    } finally {
-      await cleanupFiles(originalPath, processedPath);
-    }
+  } catch (err) {
+    console.error("Upload error:", err);
+    res.status(500).json({ error: "Upload failed", message: err.message });
+  } finally {
+    await cleanupFiles(originalPath, processedPath);
   }
-);
+});
 
 /* ================= AUTH PAGE ================= */
 
@@ -358,7 +321,7 @@ app.get("/auth", (req, res) => {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, sans-serif;
       background: linear-gradient(180deg, #f5f1e8 0%, #e8dcc8 100%);
       min-height: 100vh;
       padding: 40px 20px;
@@ -381,7 +344,6 @@ app.get("/auth", (req, res) => {
       font-weight: 300;
       color: #2c2416;
       margin-bottom: 8px;
-      letter-spacing: -0.5px;
     }
     .tagline {
       font-size: 13px;
@@ -396,47 +358,29 @@ app.get("/auth", (req, res) => {
       font-size: 28px;
       font-weight: 300;
       margin-bottom: 12px;
-      letter-spacing: -0.5px;
     }
     p {
       color: #6b5d4f;
       font-size: 15px;
-      line-height: 1.6;
       margin-bottom: 32px;
     }
     .google-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 14px;
       padding: 16px 40px;
       font-size: 14px;
-      font-weight: 500;
       background: white;
       color: #2c2416;
       border: 1px solid #d1c7b8;
       border-radius: 2px;
       cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      letter-spacing: 0.3px;
       width: 100%;
       max-width: 360px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     }
-    .google-btn:hover:not(:disabled) {
+    .google-btn:hover {
       background: #fafaf8;
       border-color: #2c2416;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(44, 36, 22, 0.1);
-    }
-    .google-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-    .google-icon {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
     }
     .error {
       background: #fef2f2;
@@ -448,10 +392,6 @@ app.get("/auth", (req, res) => {
       font-size: 14px;
       display: none;
     }
-    @media (max-width: 640px) {
-      .container { padding: 32px 24px; }
-      h1 { font-size: 24px; }
-    }
   </style>
 </head>
 <body>
@@ -459,10 +399,10 @@ app.get("/auth", (req, res) => {
     <div class="logo">RevuNote</div>
     <div class="tagline">Document Intelligence</div>
     <h1>Welcome back</h1>
-    <p>Sign in with Google to access your notes and documents</p>
+    <p>Sign in with Google to access your notes</p>
     <div id="error-message" class="error"></div>
     <button id="google-login" class="google-btn">
-      <svg class="google-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <svg width="18" height="18" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
         <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
         <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
@@ -474,56 +414,30 @@ app.get("/auth", (req, res) => {
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
-    const supabaseClient = createClient("${supabaseUrl}", "${supabaseAnonKey}");
+    const client = createClient("${supabaseUrl}", "${supabaseAnonKey}");
     const errorDiv = document.getElementById("error-message");
     const loginBtn = document.getElementById("google-login");
     const btnText = document.getElementById("btn-text");
 
-    function showError(message) {
-      errorDiv.textContent = message;
-      errorDiv.style.display = "block";
-    }
-
-    function hideError() {
-      errorDiv.style.display = "none";
-    }
-
     loginBtn.onclick = async () => {
-      hideError();
       loginBtn.disabled = true;
       btnText.textContent = "Signing in...";
-
       try {
-        const { error } = await supabaseClient.auth.signInWithOAuth({
+        const { error } = await client.auth.signInWithOAuth({
           provider: "google",
-          options: {
-            redirectTo: "${baseUrl}/uploadpage",
-            queryParams: {
-              access_type: "offline",
-              prompt: "consent"
-            }
-          }
+          options: { redirectTo: "${baseUrl}/uploadpage" }
         });
-
         if (error) throw error;
       } catch (error) {
-        console.error("Login error:", error);
-        showError(error.message || "Failed to sign in. Please try again.");
+        errorDiv.textContent = error.message;
+        errorDiv.style.display = "block";
         loginBtn.disabled = false;
         btnText.textContent = "Continue with Google";
       }
     };
 
-    supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        window.location.href = "${baseUrl}/uploadpage";
-      }
-    });
-
-    supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session) {
-        window.location.href = "${baseUrl}/uploadpage";
-      }
+    client.auth.getSession().then(({ data: { session } }) => {
+      if (session) window.location.href = "${baseUrl}/uploadpage";
     });
   </script>
 </body>
@@ -542,7 +456,7 @@ app.get("/uploadpage", (req, res) => {
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, sans-serif;
       background: linear-gradient(180deg, #f5f1e8 0%, #e8dcc8 100%);
       min-height: 100vh;
       padding: 40px 20px;
@@ -565,7 +479,6 @@ app.get("/uploadpage", (req, res) => {
       font-size: 28px;
       font-weight: 300;
       margin-bottom: 32px;
-      letter-spacing: -0.5px;
     }
     .upload-area {
       border: 2px dashed #d1c7b8;
@@ -573,13 +486,8 @@ app.get("/uploadpage", (req, res) => {
       padding: 60px 20px;
       margin-bottom: 20px;
       cursor: pointer;
-      transition: all 0.3s ease;
     }
     .upload-area:hover {
-      border-color: #2c2416;
-      background: #fafaf8;
-    }
-    .upload-area.dragover {
       border-color: #2c2416;
       background: #fafaf8;
     }
@@ -594,23 +502,18 @@ app.get("/uploadpage", (req, res) => {
       font-size: 13px;
     }
     .btn {
-      display: inline-block;
       padding: 14px 32px;
       background: #2c2416;
       color: white;
-      text-decoration: none;
       font-size: 13px;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      border: 1px solid #2c2416;
+      border: none;
       border-radius: 2px;
       cursor: pointer;
-      transition: all 0.3s ease;
     }
     .btn:hover {
       background: #3d3222;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(44, 36, 22, 0.15);
     }
     .error {
       background: #fef2f2;
@@ -632,71 +535,44 @@ app.get("/uploadpage", (req, res) => {
       <div class="upload-hint">Supported: JPG, PNG, PDF (Max 10MB)</div>
       <input type="file" id="file-input" accept="image/*,application/pdf" />
     </div>
-    <button class="btn" id="upload-btn" style="display: none;">Upload Document</button>
+    <button class="btn" id="upload-btn" style="display:none;">Upload Document</button>
     <div id="error-message" class="error"></div>
-    <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid #e8e3da;">
-      <a id="signout-link" href="#" style="color: #6b5d4f; font-size: 14px; text-decoration: none;">
-        Sign Out
-      </a>
+    <div style="margin-top:32px;padding-top:24px;border-top:1px solid #e8e3da;">
+      <a id="signout" href="#" style="color:#6b5d4f;font-size:14px;text-decoration:none;">Sign Out</a>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const { createClient } = supabase;
-    const supabaseClient = createClient(
-      "${process.env.SUPABASE_URL}",
-      "${process.env.SUPABASE_ANON_KEY}"
-    );
-
+    const client = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
     const uploadArea = document.getElementById("upload-area");
     const fileInput = document.getElementById("file-input");
     const uploadBtn = document.getElementById("upload-btn");
     const errorDiv = document.getElementById("error-message");
-    const signOutLink = document.getElementById("signout-link");
     let selectedFile = null;
 
-    // Sign out handler
-    signOutLink.onclick = async (e) => {
+    document.getElementById("signout").onclick = async (e) => {
       e.preventDefault();
-      try {
-        await supabaseClient.auth.signOut();
-      } catch (err) {
-        console.error("Sign out error:", err);
-      }
+      await client.auth.signOut();
       window.location.href = "/auth";
     };
 
-    // Check authentication with OAuth callback handling
     (async () => {
-      // Listen for auth state changes (handles OAuth callbacks automatically)
-      supabaseClient.auth.onAuthStateChange((event, session) => {
-        console.log("Auth event:", event, "Session:", !!session);
-
-        if (event === "SIGNED_IN" && session) {
-          console.log("User signed in successfully!");
-        } else if (event === "SIGNED_OUT" || (!session && event !== "INITIAL_SESSION")) {
-          console.log("No session, redirecting to login");
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_OUT" || (!session && event !== "INITIAL_SESSION")) {
           window.location.href = "/auth";
         }
       });
 
-      // Check current session
-      const { data: { session }, error } = await supabaseClient.auth.getSession();
-      console.log("Initial session check:", !!session, "Error:", error);
-
+      const { data: { session } } = await client.auth.getSession();
       if (!session) {
-        errorDiv.textContent = "Authenticating... Please wait.";
+        errorDiv.textContent = "Authenticating...";
         errorDiv.style.display = "block";
-
-        // Wait a moment for OAuth callback to process
         setTimeout(async () => {
-          const { data: { session: retrySession } } = await supabaseClient.auth.getSession();
-          if (!retrySession) {
-            errorDiv.textContent = "Not authenticated. Redirecting to login...";
-            setTimeout(() => {
-              window.location.href = "/auth";
-            }, 1500);
+          const { data: { session: retry } } = await client.auth.getSession();
+          if (!retry) {
+            window.location.href = "/auth";
           } else {
             errorDiv.style.display = "none";
           }
@@ -709,36 +585,28 @@ app.get("/uploadpage", (req, res) => {
     fileInput.onchange = (e) => {
       selectedFile = e.target.files[0];
       if (selectedFile) {
-        uploadArea.innerHTML = \`
-          <div class="upload-text">✓ \${selectedFile.name}</div>
-          <div class="upload-hint">\${(selectedFile.size / 1024 / 1024).toFixed(2)} MB</div>
-        \`;
-        uploadBtn.style.display = "inline-block";
+        uploadArea.innerHTML = \`<div class="upload-text">✓ \${selectedFile.name}</div><div class="upload-hint">\${(selectedFile.size/1024/1024).toFixed(2)} MB</div>\`;
+        uploadBtn.style.display = "block";
       }
     };
 
     uploadBtn.onclick = async () => {
       if (!selectedFile) return;
-
       errorDiv.style.display = "none";
       uploadBtn.disabled = true;
       uploadBtn.textContent = "Uploading...";
 
       try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session) {
-          throw new Error("Not authenticated");
-        }
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) throw new Error("Not authenticated");
 
         const formData = new FormData();
         formData.append("file", selectedFile);
 
         const response = await fetch("/upload", {
           method: "POST",
-          headers: {
-            Authorization: \`Bearer \${session.access_token}\`,
-          },
-          body: formData,
+          headers: { Authorization: \`Bearer \${session.access_token}\` },
+          body: formData
         });
 
         if (!response.ok) {
@@ -746,13 +614,10 @@ app.get("/uploadpage", (req, res) => {
           throw new Error(error.error || "Upload failed");
         }
 
-        // Success - response is HTML page
-        const html = await response.text();
         document.open();
-        document.write(html);
+        document.write(await response.text());
         document.close();
       } catch (error) {
-        console.error("Upload error:", error);
         errorDiv.textContent = error.message;
         errorDiv.style.display = "block";
         uploadBtn.disabled = false;
@@ -760,28 +625,27 @@ app.get("/uploadpage", (req, res) => {
       }
     };
 
-    // Drag and drop
     uploadArea.ondragover = (e) => {
       e.preventDefault();
-      uploadArea.classList.add("dragover");
+      uploadArea.style.borderColor = "#2c2416";
+      uploadArea.style.background = "#fafaf8";
     };
 
     uploadArea.ondragleave = () => {
-      uploadArea.classList.remove("dragover");
+      uploadArea.style.borderColor = "#d1c7b8";
+      uploadArea.style.background = "white";
     };
 
     uploadArea.ondrop = (e) => {
       e.preventDefault();
-      uploadArea.classList.remove("dragover");
+      uploadArea.style.borderColor = "#d1c7b8";
+      uploadArea.style.background = "white";
       const file = e.dataTransfer.files[0];
       if (file) {
         selectedFile = file;
         fileInput.files = e.dataTransfer.files;
-        uploadArea.innerHTML = \`
-          <div class="upload-text">✓ \${file.name}</div>
-          <div class="upload-hint">\${(file.size / 1024 / 1024).toFixed(2)} MB</div>
-        \`;
-        uploadBtn.style.display = "inline-block";
+        uploadArea.innerHTML = \`<div class="upload-text">✓ \${file.name}</div><div class="upload-hint">\${(file.size/1024/1024).toFixed(2)} MB</div>\`;
+        uploadBtn.style.display = "block";
       }
     };
   </script>
@@ -789,19 +653,38 @@ app.get("/uploadpage", (req, res) => {
 </html>`);
 });
 
-/* ================= HEALTH ================= */
+/* ================= HEALTH & ERROR HANDLING ================= */
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
-
 app.get("/", (req, res) => res.redirect("/auth"));
-
-/* ================= ERROR HANDLING ================= */
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
     if (err.code === "LIMIT_FILE_SIZE") {
-      return res.status(400).json({
-        error: `File too large. Maximum size is ${MAX_FILE_SIZE / 1024 / 1024}MB`,
-      });
+      return res.status(400).json({ error: `File too large. Max ${MAX_FILE_SIZE / 1024 / 1024}MB` });
     }
-    return res.
+    return res.status(400).json({ error: err.message });
+  }
+  console.error("Error:", err);
+  res.status(500).json({ error: "Internal server error" });
+});
+
+app.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
+
+/* ================= START ================= */
+
+fs.mkdir(path.join(__dirname, "uploads"), { recursive: true }).catch(() => {});
+
+const server = app.listen(PORT, () => {
+  console.log(`RevuNote backend running on port ${PORT}`);
+});
+
+process.on("SIGTERM", () => {
+  console.log("SIGTERM received, shutting down...");
+  server.close(() => {
+    console.log("Server closed");
+    process.exit(0);
+  });
+});
