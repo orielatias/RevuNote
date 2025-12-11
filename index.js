@@ -552,6 +552,20 @@ app.get("/uploadpage", (req, res) => {
     const errorDiv = document.getElementById("error-message");
     let selectedFile = null;
 
+    <script>
+      const { createClient } = supabase;
+      const client = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
+
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === "SIGNED_IN") console.log("Session established");
+      });
+
+      client.auth.exchangeCodeForSession(window.location.href);
+
+      // your existing code continues:
+      const uploadArea = document.getElementById("upload-area");
+      const fileInput = document.getElementById("file-input");
+
     document.getElementById("signout").onclick = async (e) => {
       e.preventDefault();
       await client.auth.signOut();
