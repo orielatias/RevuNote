@@ -415,6 +415,28 @@ app.get("/auth", (req, res) => {
   <script>
     const { createClient } = supabase;
     const client = createClient("${supabaseUrl}", "${supabaseAnonKey}");
+    let activeSession = null;
+
+async function waitForSession(maxRetries = 30, delay = 150) {
+  for (let i = 0; i < maxRetries; i++) {
+    const { data: { session } } = await client.auth.getSession();
+    if (session) return session;
+    await new Promise(r => setTimeout(r, delay));
+  }
+  return null;
+}
+
+(async () => {
+  const session = await waitForSession();
+
+  if (!session) {
+    window.location.href = "/auth";
+    return;
+  }
+
+  activeSession = session;
+  console.log("Session locked:", session.user.email);
+})();
     const errorDiv = document.getElementById("error-message");
     const loginBtn = document.getElementById("google-login");
     const btnText = document.getElementById("btn-text");
