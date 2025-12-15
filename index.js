@@ -568,34 +568,54 @@ app.get("/uploadpage", (req, res) => {
 <script>
   const { createClient } = supabase;
   const client = createClient(
-    "${process.env.SUPABASE_URL}",
-    "${process.env.SUPABASE_ANON_KEY}"
+    "YOUR_SUPABASE_URL",
+    "YOUR_SUPABASE_ANON_KEY"
   );
 
-  async function waitForSession(maxRetries = 30, delay = 150) {
-    for (let i = 0; i < maxRetries; i++) {
-      const { data: { session } } = await client.auth.getSession();
-      if (session) return session;
-      await new Promise(r => setTimeout(r, delay));
+  let activeSession = null;
+
+  async function waitForSession() {
+    for (let i = 0; i < 30; i++) {
+      const { data } = await client.auth.getSession();
+      if (data.session) return data.session;
+      await new Promise(r => setTimeout(r, 150));
     }
     return null;
   }
 
   (async () => {
-    console.log("Waiting for Supabase session...");
-
-    const session = await waitForSession();
-
-    if (!session) {
-      console.log("No session → redirecting to /auth");
+    activeSession = await waitForSession();
+    if (!activeSession) {
       window.location.href = "/auth";
+    }
+  })();
+
+  document.getElementById("upload-btn").onclick = async () => {
+    const fileInput = document.getElementById("file-input");
+    const file = fileInput.files[0];
+    if (!file) return alert("No file");
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch("https://revunote-0r9p.onrender.com/upload", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + activeSession.access_token
+      },
+      body: formData
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      alert(err.error || "Upload failed");
       return;
     }
 
-    console.log("Session established:", session.user.email);
-    // DO NOT redirect here
-    // Upload UI stays visible
-  })();
+    document.open();
+    document.write(await res.text());
+    document.close();
+  };
 </script>
 </body>
 </html>`);
