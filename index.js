@@ -543,128 +543,38 @@ app.get("/uploadpage", (req, res) => {
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const { createClient } = supabase;
-    const client = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
-    const uploadArea = document.getElementById("upload-area");
-    const fileInput = document.getElementById("file-input");
-    const uploadBtn = document.getElementById("upload-btn");
-    const errorDiv = document.getElementById("error-message");
-    let selectedFile = null;
+<script>
+  const { createClient } = supabase;
+  const client = createClient(
+    "${process.env.SUPABASE_URL}",
+    "${process.env.SUPABASE_ANON_KEY}"
+  );
 
-    document.getElementById("signout").onclick = async (e) => {
-      e.preventDefault();
-      await client.auth.signOut();
-      window.location.href = "/auth";
-    };
-
-    (async () => {
-      // Listen for auth state changes - this handles OAuth callbacks
-      let isAuthenticating = true;
-      
-      client.auth.onAuthStateChange((event, session) => {
-        console.log("Auth event:", event, "Has session:", !!session);
-        
-        if (event === "SIGNED_IN" && session) {
-          console.log("Successfully signed in!");
-          isAuthenticating = false;
-          errorDiv.style.display = "none";
-        } else if (event === "SIGNED_OUT") {
-          window.location.href = "/auth";
-        }
-      });
-
-      // Wait a moment for OAuth callback to be processed
-      await new Promise(resolve => setTimeout(resolve, 500));
-
+  async function waitForSession(maxRetries = 30, delay = 150) {
+    for (let i = 0; i < maxRetries; i++) {
       const { data: { session } } = await client.auth.getSession();
-      console.log("Session check:", !!session);
-      
-      if (!session) {
-        // Still no session after waiting - show message and redirect
-        errorDiv.textContent = "Authentication failed. Redirecting to login...";
-        errorDiv.style.display = "block";
-        
-        setTimeout(() => {
-          if (!isAuthenticating) return; // Don't redirect if auth succeeded
-          window.location.href = "/auth";
-        }, 2000);
-      } else {
-        // Session exists, hide any error messages
-        isAuthenticating = false;
-        errorDiv.style.display = "none";
-      }
-    })();
+      if (session) return session;
+      await new Promise(r => setTimeout(r, delay));
+    }
+    return null;
+  }
 
-    uploadArea.onclick = () => fileInput.click();
+  (async () => {
+    console.log("Waiting for Supabase session...");
 
-    fileInput.onchange = (e) => {
-      selectedFile = e.target.files[0];
-      if (selectedFile) {
-        uploadArea.innerHTML = \`<div class="upload-text">✓ \${selectedFile.name}</div><div class="upload-hint">\${(selectedFile.size/1024/1024).toFixed(2)} MB</div>\`;
-        uploadBtn.style.display = "block";
-      }
-    };
+    const session = await waitForSession();
 
-    uploadBtn.onclick = async () => {
-      if (!selectedFile) return;
-      errorDiv.style.display = "none";
-      uploadBtn.disabled = true;
-      uploadBtn.textContent = "Uploading...";
+    if (!session) {
+      console.log("No session → redirecting to /auth");
+      window.location.href = "/auth";
+      return;
+    }
 
-      try {
-        const { data: { session } } = await client.auth.getSession();
-        if (!session) throw new Error("Not authenticated");
-
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-
-        const response = await fetch("/upload", {
-          method: "POST",
-          headers: { Authorization: \`Bearer \${session.access_token}\` },
-          body: formData
-        });
-
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || "Upload failed");
-        }
-
-        document.open();
-        document.write(await response.text());
-        document.close();
-      } catch (error) {
-        errorDiv.textContent = error.message;
-        errorDiv.style.display = "block";
-        uploadBtn.disabled = false;
-        uploadBtn.textContent = "Upload Document";
-      }
-    };
-
-    uploadArea.ondragover = (e) => {
-      e.preventDefault();
-      uploadArea.style.borderColor = "#2c2416";
-      uploadArea.style.background = "#fafaf8";
-    };
-
-    uploadArea.ondragleave = () => {
-      uploadArea.style.borderColor = "#d1c7b8";
-      uploadArea.style.background = "white";
-    };
-
-    uploadArea.ondrop = (e) => {
-      e.preventDefault();
-      uploadArea.style.borderColor = "#d1c7b8";
-      uploadArea.style.background = "white";
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        selectedFile = file;
-        fileInput.files = e.dataTransfer.files;
-        uploadArea.innerHTML = \`<div class="upload-text">✓ \${file.name}</div><div class="upload-hint">\${(file.size/1024/1024).toFixed(2)} MB</div>\`;
-        uploadBtn.style.display = "block";
-      }
-    };
-  </script>
+    console.log("Session established:", session.user.email);
+    // DO NOT redirect here
+    // Upload UI stays visible
+  })();
+</script>
 </body>
 </html>`);
 });
