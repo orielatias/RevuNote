@@ -590,6 +590,19 @@ app.get("/uploadpage", (req, res) => {
     }
   })();
 
+
+  const uploadArea = document.getElementById("upload-area");
+  const fileInput = document.getElementById("file-input");
+  const uploadBtn = document.getElementById("upload-btn");
+
+  uploadArea.onclick = () => fileInput.click();
+
+  fileInput.onchange = () => {
+    if (fileInput.files.length > 0) {
+      uploadBtn.style.display = "inline-block";
+    }
+  };
+
   document.getElementById("upload-btn").onclick = async () => {
     const fileInput = document.getElementById("file-input");
     const file = fileInput.files[0];
