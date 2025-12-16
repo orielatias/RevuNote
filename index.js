@@ -469,6 +469,13 @@ async function waitForSession(maxRetries = 30, delay = 150) {
 /* ================= UPLOAD PAGE ================= */
 
 app.get("/uploadpage", (req, res) => {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return res.status(500).send("Server configuration error");
+  }
+
   res.send(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -508,21 +515,14 @@ app.get("/uploadpage", (req, res) => {
       padding: 60px 20px;
       margin-bottom: 20px;
       cursor: pointer;
+      transition: all 0.2s;
     }
-    .upload-area:hover {
-      border-color: #2c2416;
-      background: #fafaf8;
-    }
+    .upload-area:hover { border-color: #2c2416; background: #fafaf8; }
+    .upload-area.dragover { border-color: #2c2416; background: #f0ede5; }
     input[type="file"] { display: none; }
-    .upload-text {
-      color: #6b5d4f;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-    .upload-hint {
-      color: #a89680;
-      font-size: 13px;
-    }
+    .upload-text { color: #6b5d4f; font-size: 15px; margin-bottom: 12px; }
+    .upload-hint { color: #a89680; font-size: 13px; }
+    .file-name { color: #2c2416; font-size: 14px; margin-top: 12px; font-weight: 500; }
     .btn {
       padding: 14px 32px;
       background: #2c2416;
@@ -533,19 +533,35 @@ app.get("/uploadpage", (req, res) => {
       border: none;
       border-radius: 2px;
       cursor: pointer;
+      transition: background 0.2s;
     }
-    .btn:hover {
-      background: #3d3222;
-    }
-    .error {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
+    .btn:hover:not(:disabled) { background: #3d3222; }
+    .btn:disabled { background: #a89680; cursor: not-allowed; }
+    .error, .success {
       padding: 12px;
       border-radius: 2px;
       margin-top: 20px;
       font-size: 14px;
       display: none;
+    }
+    .error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .success { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+    .loading {
+      display: none;
+      margin-top: 20px;
+    }
+    .spinner {
+      border: 3px solid #e8e3da;
+      border-top: 3px solid #2c2416;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
   </style>
 </head>
@@ -555,81 +571,147 @@ app.get("/uploadpage", (req, res) => {
     <div class="upload-area" id="upload-area">
       <div class="upload-text">Drop your file here or click to browse</div>
       <div class="upload-hint">Supported: JPG, PNG, PDF (Max 10MB)</div>
+      <div class="file-name" id="file-name"></div>
       <input type="file" id="file-input" accept="image/*,application/pdf" />
     </div>
     <button class="btn" id="upload-btn" style="display:none;">Upload Document</button>
+    <div class="loading" id="loading"><div class="spinner"></div></div>
     <div id="error-message" class="error"></div>
+    <div id="success-message" class="success"></div>
     <div style="margin-top:32px;padding-top:24px;border-top:1px solid #e8e3da;">
       <a id="signout" href="#" style="color:#6b5d4f;font-size:14px;text-decoration:none;">Sign Out</a>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const { createClient } = supabase;
-  const client = createClient(
-    "YOUR_SUPABASE_URL",
-    "YOUR_SUPABASE_ANON_KEY"
-  );
+  <script>
+    const { createClient } = supabase;
+    const client = createClient("${supabaseUrl}", "${supabaseAnonKey}");
 
-  let activeSession = null;
+    let activeSession = null;
 
-  async function waitForSession() {
-    for (let i = 0; i < 30; i++) {
-      const { data } = await client.auth.getSession();
-      if (data.session) return data.session;
-      await new Promise(r => setTimeout(r, 150));
+    function showError(msg) {
+      const el = document.getElementById("error-message");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 5000);
     }
-    return null;
-  }
 
-  (async () => {
-    activeSession = await waitForSession();
-    if (!activeSession) {
+    function setLoading(isLoading) {
+      document.getElementById("upload-btn").disabled = isLoading;
+      document.getElementById("loading").style.display = isLoading ? "block" : "none";
+    }
+
+    async function waitForSession() {
+      for (let i = 0; i < 30; i++) {
+        const { data } = await client.auth.getSession();
+        if (data.session) {
+          console.log("Session:", data.session.user.email);
+          return data.session;
+        }
+        await new Promise(r => setTimeout(r, 150));
+      }
+      return null;
+    }
+
+    (async () => {
+      activeSession = await waitForSession();
+      if (!activeSession) {
+        console.error("No session, redirecting");
+        window.location.href = "/auth";
+      }
+    })();
+
+    document.getElementById("signout").onclick = async (e) => {
+      e.preventDefault();
+      await client.auth.signOut();
       window.location.href = "/auth";
-    }
-  })();
+    };
 
+    const uploadArea = document.getElementById("upload-area");
+    const fileInput = document.getElementById("file-input");
+    const uploadBtn = document.getElementById("upload-btn");
+    const fileName = document.getElementById("file-name");
 
-  const uploadArea = document.getElementById("upload-area");
-  const fileInput = document.getElementById("file-input");
-  const uploadBtn = document.getElementById("upload-btn");
+    uploadArea.onclick = () => fileInput.click();
 
-  uploadArea.onclick = () => fileInput.click();
+    uploadArea.ondragover = (e) => {
+      e.preventDefault();
+      uploadArea.classList.add("dragover");
+    };
 
-  fileInput.onchange = () => {
-    if (fileInput.files.length > 0) {
+    uploadArea.ondragleave = () => uploadArea.classList.remove("dragover");
+
+    uploadArea.ondrop = (e) => {
+      e.preventDefault();
+      uploadArea.classList.remove("dragover");
+      if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelect();
+      }
+    };
+
+    fileInput.onchange = handleFileSelect;
+
+    function handleFileSelect() {
+      const file = fileInput.files[0];
+      if (!file) return;
+
+      const maxSize = 10 * 1024 * 1024;
+      if (file.size > maxSize) {
+        showError("File too large (max 10MB)");
+        fileInput.value = "";
+        fileName.textContent = "";
+        uploadBtn.style.display = "none";
+        return;
+      }
+
+      fileName.textContent = "Selected: " + file.name;
       uploadBtn.style.display = "inline-block";
     }
-  };
 
-  document.getElementById("upload-btn").onclick = async () => {
-    const fileInput = document.getElementById("file-input");
-    const file = fileInput.files[0];
-    if (!file) return alert("No file");
+    uploadBtn.onclick = async () => {
+      const file = fileInput.files[0];
+      if (!file) return showError("No file selected");
+      if (!activeSession) {
+        showError("Not authenticated");
+        setTimeout(() => window.location.href = "/auth", 2000);
+        return;
+      }
 
-    const formData = new FormData();
-    formData.append("file", file);
+      console.log("🚀 Uploading:", file.name);
+      setLoading(true);
 
-    const res = await fetch("https://revunote-0r9p.onrender.com/upload", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + activeSession.access_token
-      },
-      body: formData
-    });
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
 
-    if (!res.ok) {
-      const err = await res.json();
-      alert(err.error || "Upload failed");
-      return;
-    }
+        const res = await fetch("https://revunote-0r9p.onrender.com/upload", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + activeSession.access_token },
+          body: formData
+        });
 
-    document.open();
-    document.write(await res.text());
-    document.close();
-  };
-</script>
+        console.log("📡 Status:", res.status);
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: "Upload failed" }));
+          throw new Error(err.error || err.message || "Upload failed");
+        }
+
+        console.log("Success");
+        document.open();
+        document.write(await res.text());
+        document.close();
+
+      } catch (err) {
+        console.error("Error:", err);
+        showError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+  </script>
 </body>
 </html>`);
 });
