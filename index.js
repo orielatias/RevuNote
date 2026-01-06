@@ -113,13 +113,15 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
       .normalize()
       .toFile(processedPath);
 
-    const result = await Tesseract.recognize(processedPath, "eng+heb", {
-      textord_heavy_nr: 1,
-      preserve_interword_spaces: 1,
-    });
+    // const result = await Tesseract.recognize(processedPath, "eng+heb", {
+    //   textord_heavy_nr: 1,
+    //   preserve_interword_spaces: 1,
+    // });
 
-    const text = result.data.text;
-    const confidence = Math.round(result.data.confidence || 0);
+    // const text = result.data.text;
+    // const confidence = Math.round(result.data.confidence || 0);
+    const text = "__OCR_DISABLED__";
+    const confidence = 0;
 
     await axios.post(
       process.env.N8N_WEBHOOK_URL,
