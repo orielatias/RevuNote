@@ -694,6 +694,7 @@ app.get("/uploadpage", (req, res) => {
       align-items: center;
       max-width: 880px;
       margin: 0 auto;
+      padding: 0 40px;
     }
     
     .logo {
@@ -919,6 +920,7 @@ app.get("/uploadpage", (req, res) => {
       text-align: center;
       max-width: 880px;
       margin: 0 auto;
+      padding: 0 40px;
     }
     
     .footer-nav {
