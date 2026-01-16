@@ -1132,6 +1132,7 @@ app.get("/landing", (req, res) => {
         <div class="footer-tagline">Document Intelligence</div>
         <nav class="footer-nav">
           <a href="${baseUrl}/auth">Sign in</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
           <a href="mailto:contact@revunotetyh.space">Contact</a>
         </nav>
         <div class="footer-legal">
@@ -1144,11 +1145,350 @@ app.get("/landing", (req, res) => {
 </html>`);
 });
 
-// Update the root redirect to go to landing instead of auth
-// Change this line in your existing code:
-// app.get("/", (req, res) => res.redirect("/auth"));
-// To:
-// app.get("/", (req, res) => res.redirect("/landing"));
+/* ================= PRIVACY POLICY PAGE ================= */
+
+app.get("/privacy", (req, res) => {
+  const baseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
+  
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — RevuNote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fafaf8;
+      color: #2c2416;
+      line-height: 1.6;
+      font-weight: 300;
+      font-size: 16px;
+    }
+    
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    
+    /* Header */
+    header {
+      padding: 48px 0;
+      border-bottom: 1px solid #e8e3da;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      color: #2c2416;
+      text-decoration: none;
+    }
+    
+    .header-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 10px 24px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+    }
+    
+    .header-nav a:hover {
+      color: #2c2416;
+      border-color: #d1c7b8;
+    }
+    
+    /* Main Content */
+    main {
+      padding: 80px 0 120px;
+    }
+    
+    .page-title {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 42px;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+      color: #2c2416;
+    }
+    
+    .last-updated {
+      font-size: 14px;
+      color: #a89680;
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid #e8e3da;
+    }
+    
+    .content {
+      max-width: 640px;
+    }
+    
+    .content h2 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 28px;
+      font-weight: 400;
+      margin-top: 48px;
+      margin-bottom: 20px;
+      color: #2c2416;
+      line-height: 1.3;
+    }
+    
+    .content h3 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 20px;
+      font-weight: 400;
+      margin-top: 32px;
+      margin-bottom: 16px;
+      color: #2c2416;
+    }
+    
+    .content p {
+      margin-bottom: 20px;
+      color: #6b5d4f;
+      line-height: 1.8;
+    }
+    
+    .content ul {
+      margin: 20px 0;
+      padding-left: 24px;
+      color: #6b5d4f;
+      line-height: 1.8;
+    }
+    
+    .content li {
+      margin-bottom: 12px;
+    }
+    
+    .content a {
+      color: #2c2416;
+      text-decoration: underline;
+      text-decoration-color: #d1c7b8;
+      transition: text-decoration-color 0.2s;
+    }
+    
+    .content a:hover {
+      text-decoration-color: #2c2416;
+    }
+    
+    .content strong {
+      font-weight: 500;
+      color: #2c2416;
+    }
+    
+    /* Footer */
+    footer {
+      padding: 60px 0;
+      border-top: 1px solid #e8e3da;
+      margin-top: 80px;
+    }
+    
+    .footer-content {
+      text-align: center;
+    }
+    
+    .footer-logo {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      font-weight: 300;
+      margin-bottom: 20px;
+      color: #2c2416;
+    }
+    
+    .footer-tagline {
+      font-size: 13px;
+      color: #a89680;
+      margin-bottom: 32px;
+      letter-spacing: 0.5px;
+    }
+    
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 32px;
+    }
+    
+    .footer-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+    
+    .footer-nav a:hover {
+      color: #2c2416;
+    }
+    
+    .footer-legal {
+      font-size: 12px;
+      color: #a89680;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+      
+      .page-title {
+        font-size: 32px;
+      }
+      
+      .content h2 {
+        font-size: 24px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="${baseUrl}/landing" class="logo">RevuNote</a>
+        <nav class="header-nav">
+          <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/auth">Sign in</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">Privacy Policy</h1>
+      <p class="last-updated">Last updated: January 16, 2026</p>
+      
+      <div class="content">
+        <p>At RevuNote, we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you use our document intelligence service.</p>
+
+        <h2>Information We Collect</h2>
+        
+        <h3>Account Information</h3>
+        <p>When you create an account, we collect:</p>
+        <ul>
+          <li>Email address (via Google OAuth)</li>
+          <li>Name and profile information from your Google account</li>
+          <li>Account creation and login timestamps</li>
+        </ul>
+
+        <h3>Document Data</h3>
+        <p>When you upload documents, we process:</p>
+        <ul>
+          <li>Document files (images, PDFs)</li>
+          <li>Extracted text content via optical character recognition</li>
+          <li>Document metadata (filename, file size, upload date)</li>
+          <li>Processing confidence scores and statistics</li>
+        </ul>
+
+        <h3>Usage Information</h3>
+        <p>We automatically collect:</p>
+        <ul>
+          <li>Access logs and timestamps</li>
+          <li>Technical information about your device and browser</li>
+          <li>Error logs and diagnostic data</li>
+        </ul>
+
+        <h2>How We Use Your Information</h2>
+        <p>We use your information to:</p>
+        <ul>
+          <li>Provide and improve our document intelligence services</li>
+          <li>Process and extract text from your uploaded documents</li>
+          <li>Send you notifications about document processing status</li>
+          <li>Maintain system security and prevent fraud</li>
+          <li>Analyze usage patterns to enhance our service</li>
+          <li>Comply with legal obligations</li>
+        </ul>
+
+        <h2>Data Storage and Security</h2>
+        <p>Your data is stored securely using industry-standard practices:</p>
+        <ul>
+          <li>Authentication is handled through Supabase with encrypted tokens</li>
+          <li>Documents are processed on secure servers and deleted after processing</li>
+          <li>All data transmission occurs over encrypted HTTPS connections</li>
+          <li>We implement access controls and regular security audits</li>
+        </ul>
+
+        <h2>Data Sharing</h2>
+        <p>We do not sell your personal information. We may share data with:</p>
+        <ul>
+          <li><strong>Service providers:</strong> Trusted third-party services that help us operate (Supabase for authentication, processing infrastructure)</li>
+          <li><strong>Legal requirements:</strong> When required by law or to protect our rights</li>
+        </ul>
+
+        <h2>Your Rights</h2>
+        <p>You have the right to:</p>
+        <ul>
+          <li>Access your personal information</li>
+          <li>Request correction of inaccurate data</li>
+          <li>Request deletion of your account and associated data</li>
+          <li>Export your data in a portable format</li>
+          <li>Opt out of marketing communications</li>
+        </ul>
+
+        <h2>Data Retention</h2>
+        <p>We retain your information for as long as your account is active. When you delete your account, we remove your personal data within 30 days, except where retention is required by law.</p>
+
+        <h2>Cookies and Tracking</h2>
+        <p>We use essential cookies to maintain your session and authentication state. We do not use tracking cookies or third-party advertising networks.</p>
+
+        <h2>Children's Privacy</h2>
+        <p>RevuNote is not intended for users under 18 years of age. We do not knowingly collect information from children.</p>
+
+        <h2>Changes to This Policy</h2>
+        <p>We may update this Privacy Policy periodically. We will notify you of significant changes by email or through our service.</p>
+
+        <h2>Contact Us</h2>
+        <p>If you have questions about this Privacy Policy or wish to exercise your rights, please contact us at:</p>
+        <p><a href="mailto:privacy@revunotetyh.space">privacy@revunotetyh.space</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-logo">RevuNote</div>
+        <div class="footer-tagline">Document Intelligence</div>
+        <nav class="footer-nav">
+          <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
+          <a href="${baseUrl}/auth">Sign in</a>
+          <a href="mailto:contact@revunotetyh.space">Contact</a>
+        </nav>
+        <div class="footer-legal">
+          © 2026 RevuNote. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>`);
+});
 
 /* ================= HEALTH & ERROR HANDLING ================= */
 
