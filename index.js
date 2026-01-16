@@ -1841,90 +1841,108 @@ app.get("/privacy", (req, res) => {
   <main>
     <div class="container">
       <h1 class="page-title">Privacy Policy</h1>
-      <p class="last-updated">Last updated: January 16, 2026</p>
+      <p class="last-updated">Last Updated: January 2026</p>
       
       <div class="content">
-        <p>At RevuNote, we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you use our document intelligence service.</p>
-
-        <h2>Information We Collect</h2>
+        <p>RevuNote ("RevuNote," "we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, applications, and services (collectively, the "Service").</p>
         
-        <h3>Account Information</h3>
-        <p>When you create an account, we collect:</p>
+        <p>By accessing or using the Service, you agree to the practices described in this Privacy Policy.</p>
+
+        <h2>1. Information We Collect</h2>
+        
+        <h3>1.1 Information You Provide Directly</h3>
+        <p>We collect information you voluntarily provide, including:</p>
         <ul>
-          <li>Email address (via Google OAuth)</li>
-          <li>Name and profile information from your Google account</li>
-          <li>Account creation and login timestamps</li>
+          <li>Files and documents you upload</li>
+          <li>Text extracted from uploaded documents</li>
+          <li>Metadata related to uploads (file name, file size, file type)</li>
         </ul>
 
-        <h3>Document Data</h3>
-        <p>When you upload documents, we process:</p>
+        <h3>1.2 Authentication Information</h3>
+        <p>When you sign in using Google OAuth, we receive:</p>
         <ul>
-          <li>Document files (images, PDFs)</li>
-          <li>Extracted text content via optical character recognition</li>
-          <li>Document metadata (filename, file size, upload date)</li>
-          <li>Processing confidence scores and statistics</li>
+          <li>Your email address</li>
+          <li>Your name and profile image (if available)</li>
+          <li>A unique user identifier</li>
+          <li>OAuth access and refresh tokens required to provide authorized services</li>
         </ul>
+        <p>We do not collect or store your Google account password.</p>
 
-        <h3>Usage Information</h3>
-        <p>We automatically collect:</p>
+        <h3>1.3 Automatically Collected Information</h3>
+        <p>We may automatically collect limited technical information, such as:</p>
         <ul>
-          <li>Access logs and timestamps</li>
-          <li>Technical information about your device and browser</li>
-          <li>Error logs and diagnostic data</li>
+          <li>IP address</li>
+          <li>Browser type and device information</li>
+          <li>Usage and diagnostic data</li>
         </ul>
+        <p>This information is used solely for security, performance monitoring, and service improvement.</p>
 
-        <h2>How We Use Your Information</h2>
-        <p>We use your information to:</p>
+        <h2>2. How We Use Your Information</h2>
+        <p>We use collected information to:</p>
         <ul>
-          <li>Provide and improve our document intelligence services</li>
-          <li>Process and extract text from your uploaded documents</li>
-          <li>Send you notifications about document processing status</li>
-          <li>Maintain system security and prevent fraud</li>
-          <li>Analyze usage patterns to enhance our service</li>
-          <li>Comply with legal obligations</li>
+          <li>Authenticate and manage user accounts</li>
+          <li>Process and analyze uploaded documents</li>
+          <li>Perform authorized integrations and automations</li>
+          <li>Operate, maintain, and improve the Service</li>
+          <li>Detect, prevent, and address security or technical issues</li>
         </ul>
+        <p>We do not sell your personal information.</p>
 
-        <h2>Data Storage and Security</h2>
-        <p>Your data is stored securely using industry-standard practices:</p>
+        <h2>3. Third-Party Services</h2>
+        <p>RevuNote relies on third-party services to operate, including but not limited to:</p>
         <ul>
-          <li>Authentication is handled through Supabase with encrypted tokens</li>
-          <li>Documents are processed on secure servers and deleted after processing</li>
-          <li>All data transmission occurs over encrypted HTTPS connections</li>
-          <li>We implement access controls and regular security audits</li>
+          <li>Google OAuth for authentication</li>
+          <li>Supabase for authentication and database services</li>
+          <li>n8n for workflow automation</li>
+          <li>Cloud infrastructure providers for hosting and processing</li>
         </ul>
+        <p>These services receive only the information necessary to perform their functions and are subject to their own privacy and security obligations.</p>
 
-        <h2>Data Sharing</h2>
-        <p>We do not sell your personal information. We may share data with:</p>
+        <h2>4. Google API and Google Drive Access</h2>
+        <p>If you explicitly authorize RevuNote to access Google services (such as Google Drive):</p>
         <ul>
-          <li><strong>Service providers:</strong> Trusted third-party services that help us operate (Supabase for authentication, processing infrastructure)</li>
-          <li><strong>Legal requirements:</strong> When required by law or to protect our rights</li>
+          <li>Access is limited to the scopes you approve</li>
+          <li>OAuth tokens are securely stored and used only to perform actions you initiate</li>
+          <li>Access may be revoked at any time through your Google account settings</li>
         </ul>
+        <p>RevuNote's use of Google user data complies with the Google API Services User Data Policy, including the Limited Use requirements.</p>
 
-        <h2>Your Rights</h2>
-        <p>You have the right to:</p>
+        <h2>5. Data Retention</h2>
+        <ul>
+          <li>Uploaded files may be stored temporarily to perform processing</li>
+          <li>Extracted text and metadata may be retained to provide ongoing service functionality</li>
+          <li>OAuth tokens are retained only as long as necessary and are deleted or invalidated when no longer required</li>
+        </ul>
+        <p>You may request deletion of your data at any time.</p>
+
+        <h2>6. Data Security</h2>
+        <p>We implement reasonable administrative, technical, and organizational safeguards designed to protect your information, including:</p>
+        <ul>
+          <li>Secure authentication mechanisms</li>
+          <li>Encrypted network communications</li>
+          <li>Restricted access to sensitive credentials and systems</li>
+        </ul>
+        <p>While no system can guarantee absolute security, we take appropriate steps to reduce risk.</p>
+
+        <h2>7. Your Rights</h2>
+        <p>Depending on your jurisdiction, you may have the right to:</p>
         <ul>
           <li>Access your personal information</li>
-          <li>Request correction of inaccurate data</li>
-          <li>Request deletion of your account and associated data</li>
-          <li>Export your data in a portable format</li>
-          <li>Opt out of marketing communications</li>
+          <li>Request correction or deletion of your data</li>
+          <li>Withdraw consent or revoke authorized integrations</li>
         </ul>
+        <p>Requests may be submitted using the contact information below.</p>
 
-        <h2>Data Retention</h2>
-        <p>We retain your information for as long as your account is active. When you delete your account, we remove your personal data within 30 days, except where retention is required by law.</p>
+        <h2>8. Children's Privacy</h2>
+        <p>RevuNote is not intended for individuals under the age of 13. We do not knowingly collect personal information from children.</p>
 
-        <h2>Cookies and Tracking</h2>
-        <p>We use essential cookies to maintain your session and authentication state. We do not use tracking cookies or third-party advertising networks.</p>
+        <h2>9. Changes to This Privacy Policy</h2>
+        <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated "Last Updated" date. Continued use of the Service after changes constitutes acceptance of the revised policy.</p>
 
-        <h2>Children's Privacy</h2>
-        <p>RevuNote is not intended for users under 18 years of age. We do not knowingly collect information from children.</p>
-
-        <h2>Changes to This Policy</h2>
-        <p>We may update this Privacy Policy periodically. We will notify you of significant changes by email or through our service.</p>
-
-        <h2>Contact Us</h2>
-        <p>If you have questions about this Privacy Policy or wish to exercise your rights, please contact us at:</p>
-        <p><a href="mailto:privacy@revunotetyh.space">privacy@revunotetyh.space</a></p>
+        <h2>10. Contact Information</h2>
+        <p>If you have questions or concerns regarding this Privacy Policy or our data practices, please contact:</p>
+        <p><strong>RevuNote</strong><br>
+        Email: <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a></p>
       </div>
     </div>
   </main>
