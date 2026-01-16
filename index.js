@@ -543,6 +543,8 @@ app.get("/auth", (req, res) => {
         <a href="${baseUrl}/landing" class="logo">RevuNote</a>
         <nav class="header-nav">
           <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
+          <a href="${baseUrl}/auth">Sign in</a>
         </nav>
       </div>
     </div>
@@ -978,6 +980,7 @@ app.get("/uploadpage", (req, res) => {
         <a href="${baseUrl}/landing" class="logo">RevuNote</a>
         <nav class="header-nav">
           <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
           <button id="signout">Sign out</button>
         </nav>
       </div>
@@ -1510,6 +1513,8 @@ app.get("/landing", (req, res) => {
       <div class="header-content">
         <div class="logo">RevuNote</div>
         <nav class="header-nav">
+          <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
           <a href="${baseUrl}/auth">Sign in</a>
         </nav>
       </div>
@@ -1832,6 +1837,7 @@ app.get("/privacy", (req, res) => {
         <a href="${baseUrl}/landing" class="logo">RevuNote</a>
         <nav class="header-nav">
           <a href="${baseUrl}/landing">Home</a>
+          <a href="${baseUrl}/privacy">Privacy</a>
           <a href="${baseUrl}/auth">Sign in</a>
         </nav>
       </div>
