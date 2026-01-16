@@ -718,10 +718,442 @@ app.get("/uploadpage", (req, res) => {
 </html>`);
 });
 
+/* ================= LANDING PAGE ================= */
+
+app.get("/landing", (req, res) => {
+  const baseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
+  
+  res.send(`<!DOCTYPE html>
+<html lang="en">  
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RevuNote — Document Intelligence for Serious Work</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #fafaf8;
+      color: #2c2416;
+      line-height: 1.6;
+      font-weight: 300;
+      font-size: 16px;
+    }
+    
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    
+    /* Header */
+    header {
+      padding: 48px 0;
+      border-bottom: 1px solid #e8e3da;
+    }
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      color: #2c2416;
+    }
+    
+    .header-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 10px 24px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
+    }
+    
+    .header-nav a:hover {
+      color: #2c2416;
+      border-color: #d1c7b8;
+    }
+    
+    /* Hero */
+    .hero {
+      padding: 120px 0 140px;
+      text-align: center;
+    }
+    
+    h1 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 52px;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+      color: #2c2416;
+    }
+    
+    .subtitle {
+      font-size: 18px;
+      color: #6b5d4f;
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    
+    .cta-primary {
+      display: inline-block;
+      padding: 16px 40px;
+      background: #2c2416;
+      color: #fafaf8;
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      border: 1px solid #2c2416;
+      transition: all 0.3s ease;
+      margin-right: 16px;
+    }
+    
+    .cta-primary:hover {
+      background: #3d3222;
+      border-color: #3d3222;
+    }
+    
+    .cta-secondary {
+      display: inline-block;
+      padding: 16px 40px;
+      background: transparent;
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      border: 1px solid #d1c7b8;
+      transition: all 0.3s ease;
+    }
+    
+    .cta-secondary:hover {
+      border-color: #2c2416;
+      color: #2c2416;
+    }
+    
+    /* Features */
+    .features {
+      padding: 100px 0;
+      border-top: 1px solid #e8e3da;
+    }
+    
+    .section-label {
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 11px;
+      color: #a89680;
+      margin-bottom: 48px;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px 60px;
+      margin-top: 80px;
+    }
+    
+    .feature {
+      padding: 0;
+    }
+    
+    .feature-title {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 16px;
+      color: #2c2416;
+    }
+    
+    .feature-description {
+      font-size: 15px;
+      color: #6b5d4f;
+      line-height: 1.8;
+    }
+    
+    /* Principle */
+    .principle {
+      padding: 100px 0;
+      border-top: 1px solid #e8e3da;
+      text-align: center;
+    }
+    
+    .principle-content {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    
+    .principle h2 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 32px;
+      font-weight: 300;
+      margin-bottom: 28px;
+      line-height: 1.4;
+      color: #2c2416;
+    }
+    
+    .principle p {
+      font-size: 16px;
+      color: #6b5d4f;
+      line-height: 1.9;
+      margin-bottom: 20px;
+    }
+    
+    /* Audience */
+    .audience {
+      padding: 100px 0;
+      border-top: 1px solid #e8e3da;
+    }
+    
+    .audience h2 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 32px;
+      font-weight: 300;
+      margin-bottom: 60px;
+      text-align: center;
+      color: #2c2416;
+    }
+    
+    .audience-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 48px;
+      margin-top: 60px;
+    }
+    
+    .audience-item {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .audience-item h3 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      font-weight: 400;
+      margin-bottom: 16px;
+      color: #2c2416;
+    }
+    
+    .audience-item p {
+      font-size: 14px;
+      color: #6b5d4f;
+      line-height: 1.7;
+    }
+    
+    /* Footer */
+    footer {
+      padding: 80px 0 60px;
+      border-top: 1px solid #e8e3da;
+      margin-top: 100px;
+    }
+    
+    .footer-content {
+      text-align: center;
+    }
+    
+    .footer-logo {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      font-weight: 300;
+      margin-bottom: 20px;
+      color: #2c2416;
+    }
+    
+    .footer-tagline {
+      font-size: 13px;
+      color: #a89680;
+      margin-bottom: 40px;
+      letter-spacing: 0.5px;
+    }
+    
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+    
+    .footer-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+    
+    .footer-nav a:hover {
+      color: #2c2416;
+    }
+    
+    .footer-legal {
+      font-size: 12px;
+      color: #a89680;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+      
+      h1 {
+        font-size: 36px;
+      }
+      
+      .subtitle {
+        font-size: 16px;
+      }
+      
+      .features-grid,
+      .audience-grid {
+        grid-template-columns: 1fr;
+        gap: 60px;
+      }
+      
+      .hero {
+        padding: 80px 0 100px;
+      }
+      
+      .cta-primary,
+      .cta-secondary {
+        display: block;
+        margin: 8px 0;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <div class="logo">RevuNote</div>
+        <nav class="header-nav">
+          <a href="${baseUrl}/auth">Sign in</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Document intelligence<br/>for serious work</h1>
+        <p class="subtitle">Extract, organize, and preserve information from research materials with precision. Built for sustained intellectual work.</p>
+        <div>
+          <a href="${baseUrl}/auth" class="cta-primary">Sign in</a>
+          <a href="#features" class="cta-secondary">Learn more</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-label">Capabilities</div>
+        <div class="features-grid">
+          <div class="feature">
+            <h3 class="feature-title">Structured extraction</h3>
+            <p class="feature-description">Optical character recognition converts scanned documents, images, and PDFs into searchable, editable text while preserving document fidelity.</p>
+          </div>
+          <div class="feature">
+            <h3 class="feature-title">Intelligent organization</h3>
+            <p class="feature-description">Automatic categorization and metadata assignment ensure information remains findable across large document collections.</p>
+          </div>
+          <div class="feature">
+            <h3 class="feature-title">Contextual linking</h3>
+            <p class="feature-description">Connections between related materials surface automatically, building a coherent knowledge base from discrete sources.</p>
+          </div>
+          <div class="feature">
+            <h3 class="feature-title">Long-term continuity</h3>
+            <p class="feature-description">Built for sustained use across months and years. Your notes remain accessible, structured, and useful over time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="principle">
+      <div class="container">
+        <div class="principle-content">
+          <div class="section-label">Design principle</div>
+          <h2>Information should serve thought, not distract from it</h2>
+          <p>RevuNote exists to reduce friction between reading and retention. We believe knowledge work requires tools that respect complexity without adding to it.</p>
+          <p>No dashboards. No gamification. No superficial engagement metrics. Just reliable infrastructure for managing ideas at scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="audience">
+      <div class="container">
+        <div class="section-label">Built for</div>
+        <h2>Those who work deeply with information</h2>
+        <div class="audience-grid">
+          <div class="audience-item">
+            <h3>Researchers</h3>
+            <p>Managing literature reviews, field notes, and archival materials across extended projects.</p>
+          </div>
+          <div class="audience-item">
+            <h3>Graduate students</h3>
+            <p>Building comprehensive reference systems for dissertations and long-form academic work.</p>
+          </div>
+          <div class="audience-item">
+            <h3>Knowledge workers</h3>
+            <p>Organizing reports, case studies, and institutional knowledge for strategic decision-making.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-logo">RevuNote</div>
+        <div class="footer-tagline">Document Intelligence</div>
+        <nav class="footer-nav">
+          <a href="${baseUrl}/auth">Sign in</a>
+          <a href="mailto:contact@revunotetyh.space">Contact</a>
+        </nav>
+        <div class="footer-legal">
+          © 2026 RevuNote. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>`);
+});
+
+// Update the root redirect to go to landing instead of auth
+// Change this line in your existing code:
+// app.get("/", (req, res) => res.redirect("/auth"));
+// To:
+// app.get("/", (req, res) => res.redirect("/landing"));
+
 /* ================= HEALTH & ERROR HANDLING ================= */
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
-app.get("/", (req, res) => res.redirect("/auth"));
+app.get("/", (req, res) => res.redirect("/landing"));
 
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
