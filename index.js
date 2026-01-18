@@ -6,6 +6,7 @@ const sharp = require("sharp");
 const Tesseract = require("tesseract.js");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
+const FormData = require('form-data');
 
 const app = express();
 
@@ -113,29 +114,39 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
       .normalize()
       .toFile(processedPath);
 
-    // const result = await Tesseract.recognize(processedPath, "eng+heb", {
-    //   textord_heavy_nr: 1,
-    //   preserve_interword_spaces: 1,
-    // });
-
-    // const text = result.data.text;
-    // const confidence = Math.round(result.data.confidence || 0);
+    // OCR is disabled for now
     const text = "__OCR_DISABLED__";
     const confidence = 0;
 
+    // ===== SEND FILE TO N8N WEBHOOK =====
+    const FormData = require('form-data');
+    const formData = new FormData();
+    
+    // Read the original file and attach it
+    const fileBuffer = await fs.readFile(originalPath);
+    formData.append('file', fileBuffer, {
+      filename: req.file.originalname,
+      contentType: req.file.mimetype
+    });
+    
+    // Add metadata as JSON in the body
+    formData.append('text', text);
+    formData.append('confidence', confidence.toString());
+    formData.append('filename', req.file.originalname);
+    formData.append('userId', req.user.id);
+    formData.append('userEmail', req.user.email);
+    formData.append('mimeType', req.file.mimetype);
+    formData.append('wordCount', text.split(/\s+/).filter(Boolean).length.toString());
+
     await axios.post(
       process.env.N8N_WEBHOOK_URL,
+      formData,
       {
-        text,
-        confidence,
-        filename: req.file.originalname,
-        userId: req.user.id,
-        userEmail: req.user.email,
-        mimeType: req.file.mimetype,
-        wordCount: text.split(/\s+/).filter(Boolean).length,
-      },
-      { timeout: 30000 }
+        headers: formData.getHeaders(),
+        timeout: 30000
+      }
     );
+    // ===== END N8N WEBHOOK =====
 
     const safeFilename = escapeHtml(req.file.originalname);
     const safeFilesize = formatFileSize(req.file.size);
