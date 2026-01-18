@@ -122,30 +122,32 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
     const FormData = require('form-data');
     const formData = new FormData();
     
-    // Read the original file and attach it
+    // Read the original file and attach it - JUST THE FILE FOR NOW
     const fileBuffer = await fs.readFile(originalPath);
     formData.append('file', fileBuffer, {
       filename: req.file.originalname,
       contentType: req.file.mimetype
     });
     
-    // Add metadata as JSON in the body
-    formData.append('text', text);
-    formData.append('confidence', confidence.toString());
-    formData.append('filename', req.file.originalname);
-    formData.append('userId', req.user.id);
-    formData.append('userEmail', req.user.email);
-    formData.append('mimeType', req.file.mimetype);
-    formData.append('wordCount', text.split(/\s+/).filter(Boolean).length.toString());
+    // TODO: Add metadata later once file upload works
 
-    await axios.post(
+    const n8nResponse = await axios.post(
       process.env.N8N_WEBHOOK_URL,
       formData,
       {
         headers: formData.getHeaders(),
-        timeout: 30000
+        timeout: 30000,
+        validateStatus: () => true // Accept any status code
       }
     );
+    
+    console.log('n8n Response Status:', n8nResponse.status);
+    console.log('n8n Response Data:', JSON.stringify(n8nResponse.data, null, 2));
+    
+    if (n8nResponse.status !== 200 && n8nResponse.status !== 201) {
+      console.error('n8n webhook failed:', n8nResponse.status, n8nResponse.data);
+      // Continue anyway - don't block user
+    }
     // ===== END N8N WEBHOOK =====
 
     const safeFilename = escapeHtml(req.file.originalname);
