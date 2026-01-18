@@ -97,6 +97,8 @@ function escapeHtml(text) {
 
 /* ================= UPLOAD PIPELINE ================= */
 
+/* ================= UPLOAD PIPELINE ================= */
+
 app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
   let originalPath, processedPath;
 
@@ -159,153 +161,244 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RevuNote – Upload Received</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #f5f1e8 0%, #e8dcc8 100%);
-      min-height: 100vh;
-      padding: 40px 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .card {
-      background: white;
-      max-width: 760px;
-      width: 100%;
-      padding: 48px;
-      border-radius: 2px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 20px 60px rgba(0,0,0,0.08);
-      border-top: 3px solid #2c2416;
-    }
-    .status {
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      margin-bottom: 24px;
-    }
-    .status.ok { color: #2c5f2d; }
-    .status.warning { color: #8b6914; }
-    h1 {
-      color: #2c2416;
-      font-size: 32px;
-      font-weight: 300;
-      margin-bottom: 12px;
-      letter-spacing: -0.5px;
-    }
-    .subtitle {
-      color: #6b5d4f;
-      font-size: 15px;
-      margin-bottom: 32px;
-    }
-    .meta {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #fafaf8;
-      border: 1px solid #e8e3da;
-      padding: 24px;
-      margin-bottom: 32px;
+      color: #2c2416;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .meta-row {
+    
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 40px;
+      width: 100%;
+    }
+    
+    /* Header */
+    header {
+      padding: 48px 0;
+      border-bottom: 1px solid #e8e3da;
+    }
+    
+    .header-content {
       display: flex;
       justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid #f0ebe2;
+      align-items: center;
     }
-    .meta-row:last-child { border-bottom: none; }
-    .meta-label {
-      color: #6b5d4f;
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .meta-value {
-      font-family: monospace;
-      font-size: 13px;
+    
+    .logo {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 20px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
       color: #2c2416;
+      text-decoration: none;
     }
-    .confidence-bar {
-      height: 4px;
-      background: #e8e3da;
-      margin-top: 12px;
-      overflow: hidden;
-    }
-    .confidence-fill {
-      height: 100%;
-      background: #2c5f2d;
-      transition: width 0.8s ease;
-    }
-    .confidence-fill.low { background: #9f1239; }
-    .confidence-fill.medium { background: #8b6914; }
-    .warning-box {
-      background: #fef8ed;
-      border-left: 3px solid #8b6914;
-      padding: 20px;
-      margin-bottom: 32px;
-      color: #5d4a1f;
+    
+    .header-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
       font-size: 14px;
+      padding: 10px 24px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      letter-spacing: 0.3px;
     }
-    .footer {
-      border-top: 1px solid #e8e3da;
-      padding-top: 28px;
-      margin-top: 32px;
+    
+    .header-nav a:hover {
+      color: #2c2416;
+      border-color: #d1c7b8;
+    }
+    
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 0;
+    }
+    
+    .success-container {
+      max-width: 580px;
+      width: 100%;
       text-align: center;
     }
-    .footer-text {
+    
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 32px;
+      color: #2c2416;
+      opacity: 0.6;
+    }
+    
+    h1 {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 42px;
+      font-weight: 300;
+      line-height: 1.2;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+      color: #2c2416;
+    }
+    
+    .message {
+      font-size: 16px;
+      color: #6b5d4f;
+      margin-bottom: 48px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    
+    .file-info {
+      background: white;
+      border: 1px solid #e8e3da;
+      padding: 24px;
+      margin-bottom: 48px;
+      text-align: left;
+    }
+    
+    .file-name {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      color: #2c2416;
+      margin-bottom: 8px;
+      font-weight: 400;
+    }
+    
+    .file-size {
       font-size: 14px;
       color: #6b5d4f;
-      margin-bottom: 20px;
     }
+    
     .btn {
       display: inline-block;
-      padding: 14px 32px;
+      padding: 16px 48px;
       background: #2c2416;
-      color: white;
+      color: #fafaf8;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 14px;
       letter-spacing: 0.5px;
-      text-transform: uppercase;
-      border-radius: 2px;
+      border: 1px solid #2c2416;
+      transition: all 0.3s ease;
     }
+    
     .btn:hover {
       background: #3d3222;
+      border-color: #3d3222;
+    }
+    
+    /* Footer */
+    footer {
+      padding: 48px 0;
+      border-top: 1px solid #e8e3da;
+    }
+    
+    .footer-content {
+      text-align: center;
+    }
+    
+    .footer-nav {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 24px;
+    }
+    
+    .footer-nav a {
+      color: #6b5d4f;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s ease;
+    }
+    
+    .footer-nav a:hover {
+      color: #2c2416;
+    }
+    
+    .footer-legal {
+      font-size: 12px;
+      color: #a89680;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+      
+      h1 {
+        font-size: 32px;
+      }
+      
+      .header-content {
+        flex-direction: column;
+        gap: 24px;
+      }
+      
+      .footer-nav {
+        flex-direction: column;
+        gap: 16px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="status ${confidence < 70 ? "warning" : "ok"}">
-      ${confidence < 70 ? "Upload Received — Low OCR Confidence" : "Upload Received"}
-    </div>
-    <h1>Your document is being processed</h1>
-    <p class="subtitle">We're extracting and organizing your notes.</p>
-    <div class="meta">
-      <div class="meta-row">
-        <span class="meta-label">Document</span>
-        <span class="meta-value">${safeFilename}</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">File Size</span>
-        <span class="meta-value">${safeFilesize}</span>
-      </div>
-      <div class="meta-row">
-        <span class="meta-label">OCR Confidence</span>
-        <span class="meta-value">${confidence}%</span>
-      </div>
-      <div class="confidence-bar">
-        <div class="confidence-fill ${confidence < 60 ? "low" : confidence < 80 ? "medium" : ""}" style="width:0%"></div>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="/landing" class="logo">RevuNote</a>
+        <nav class="header-nav">
+          <a href="/landing">Home</a>
+          <a href="/uploadpage">Upload</a>
+        </nav>
       </div>
     </div>
-    ${confidence < 70 ? `<div class="warning-box">Low OCR confidence detected (${confidence}%).</div>` : ""}
-    <div class="footer">
-      <div class="footer-text">You'll receive an email once processing is finished.</div>
-      <a href="/uploadpage" class="btn">Upload Another Document</a>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="success-container">
+        <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+        
+        <h1>Document received</h1>
+        <p class="message">Your document has been uploaded successfully and is being processed. You'll receive updates if needed.</p>
+        
+        <div class="file-info">
+          <div class="file-name">${safeFilename}</div>
+          <div class="file-size">${safeFilesize}</div>
+        </div>
+        
+        <a href="/uploadpage" class="btn">Upload another document</a>
+      </div>
     </div>
-  </div>
-  <script>
-    setTimeout(() => {
-      document.querySelector('.confidence-fill').style.width = '${confidence}%';
-    }, 100);
-  </script>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <nav class="footer-nav">
+          <a href="/landing">Home</a>
+          <a href="/privacy">Privacy</a>
+          <a href="mailto:contact@revunotetyh.space">Contact</a>
+        </nav>
+        <div class="footer-legal">
+          © 2026 RevuNote. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>`);
   } catch (err) {
