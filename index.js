@@ -95,7 +95,6 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
-/* ================= UPLOAD PIPELINE ================= */
 
 /* ================= UPLOAD PIPELINE ================= */
 
@@ -108,13 +107,18 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
     }
 
     originalPath = req.file.path;
-    processedPath = `${originalPath}-processed.png`;
-
-    await sharp(originalPath)
-      .grayscale()
-      .threshold(160)
-      .normalize()
-      .toFile(processedPath);
+    
+    // Only process images with Sharp, skip PDFs
+    const isPDF = req.file.mimetype === 'application/pdf';
+    
+    if (!isPDF) {
+      processedPath = `${originalPath}-processed.png`;
+      await sharp(originalPath)
+        .grayscale()
+        .threshold(160)
+        .normalize()
+        .toFile(processedPath);
+    }
 
     // OCR is disabled for now
     const text = "__OCR_DISABLED__";
