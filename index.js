@@ -10,6 +10,10 @@ const FormData = require('form-data');
 
 const app = express();
 
+// Add these middleware lines:
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 /* ================= CONFIG ================= */
 
 const PORT = process.env.PORT || 3000;
