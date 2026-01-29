@@ -48,6 +48,89 @@ async function requireAuth(req, res, next) {
   next();
 }
 
+/* ================= TOKEN BROKER ENDPOINT ================= */
+
+app.post("/api/get-google-token", async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ error: "userId is required" });
+    }
+
+    // Get user's tokens from Supabase
+    const { data: user, error: fetchError } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_refresh_token, google_access_token, google_token_expires_at")
+      .eq("id", userId)
+      .single();
+
+    if (fetchError || !user || !user.google_refresh_token) {
+      return res.status(404).json({ 
+        error: "No Google credentials found for user" 
+      });
+    }
+
+    // Check if access token is still valid
+    if (user.google_access_token && user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      const now = new Date();
+      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
+
+      // If token expires in more than 5 minutes, return it
+      if (expiresAt > fiveMinutesFromNow) {
+        return res.json({ access_token: user.google_access_token });
+      }
+    }
+
+    // Refresh the token
+    const tokenResponse = await axios.post(
+      "https://oauth2.googleapis.com/token",
+      new URLSearchParams({
+        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        refresh_token: user.google_refresh_token,
+        grant_type: "refresh_token",
+      }),
+      {
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      }
+    );
+
+    if (tokenResponse.status !== 200) {
+      console.error("Token refresh failed:", tokenResponse.data);
+      return res.status(500).json({ 
+        error: "Failed to refresh token" 
+      });
+    }
+
+    const tokens = tokenResponse.data;
+
+    // Calculate expiration time (typically 3600 seconds = 1 hour)
+    const expiresAt = new Date(Date.now() + (tokens.expires_in || 3600) * 1000);
+
+    // Update token in database
+    await supabaseAdmin
+      .from("user_connections")
+      .update({
+        google_access_token: tokens.access_token,
+        google_token_expires_at: expiresAt.toISOString(),
+      })
+      .eq("id", userId);
+
+    console.log("Token refreshed successfully for user:", userId);
+
+    return res.json({ access_token: tokens.access_token });
+
+  } catch (error) {
+    console.error("Error in get-google-token:", error);
+    return res.status(500).json({ 
+      error: "Internal server error",
+      message: error.message 
+    });
+  }
+});
+
 /* ================= MULTER ================= */
 
 const upload = multer({
