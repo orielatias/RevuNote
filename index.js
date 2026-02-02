@@ -141,32 +141,17 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
   try {
     const userId = req.user.id;
     
-    // Get the provider token from the request headers
-    const authHeader = req.headers.authorization;
-    const token = authHeader.replace("Bearer ", "");
-    
-    // Get session to extract provider tokens
-    const { data: { user }, error: userError } = await supabaseAuth.auth.getUser(token);
-    
-    if (userError || !user) {
-      return res.status(401).json({ error: "Invalid session" });
-    }
-
-    // Note: Getting provider tokens from Supabase session can be tricky
-    // You may need to capture them during the OAuth callback instead
-    const { data, error: sessionError } = await supabaseAuth.auth.getSession();
-    
-    const providerToken = data?.session?.provider_token;
-    const providerRefreshToken = data?.session?.provider_refresh_token;
+    // Get tokens from request body
+    const { providerToken, providerRefreshToken } = req.body;
     
     if (!providerRefreshToken) {
-      console.warn("No refresh token in session for user:", userId);
+      console.warn("No refresh token provided for user:", userId);
       return res.status(400).json({ 
-        error: "No refresh token available. User may need to re-authenticate with prompt=consent." 
+        error: "No refresh token available. User may need to re-authenticate." 
       });
     }
 
-    // Calculate expiration (tokens typically last 1 hour)
+    // Calculate expiration
     const expiresAt = new Date(Date.now() + 3600 * 1000);
 
     // Store in database
@@ -174,7 +159,7 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
       .from("user_connections")
       .upsert({
         id: userId,
-        email: user.email,
+        email: req.user.email,
         google_access_token: providerToken,
         google_refresh_token: providerRefreshToken,
         google_token_expires_at: expiresAt.toISOString(),
