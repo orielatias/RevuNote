@@ -160,6 +160,7 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
       .upsert({
         user_id: userId,
         email: req.user.email,
+        provider: "google",
         google_access_token: providerToken,
         google_refresh_token: providerRefreshToken,
         google_token_expires_at: expiresAt.toISOString(),
