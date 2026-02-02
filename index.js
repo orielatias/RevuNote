@@ -245,57 +245,61 @@ function escapeHtml(text) {
 /* ================= USER DRIVE FOLDER SETUP ================= */
 
 async function ensureUserDriveFolder(userId, userEmail) {
-  try {
-    // Check if user already has a folder
-    const { data: existingFolder, error: fetchError } = await supabaseAdmin
-      .from('user_drive_folders')
-      .select('drive_folder_id')
-      .eq('user_id', userId)
-      .single();
+  // try {
+  //   // Check if user already has a folder
+  //   const { data: existingFolder, error: fetchError } = await supabaseAdmin
+  //     .from('user_drive_folders')
+  //     .select('drive_folder_id')
+  //     .eq('user_id', userId)
+  //     .single();
     
-    if (existingFolder && !fetchError) {
-      console.log('User already has drive folder:', existingFolder.drive_folder_id);
-      return existingFolder.drive_folder_id;
-    }
+  //   if (existingFolder && !fetchError) {
+  //     console.log('User already has drive folder:', existingFolder.drive_folder_id);
+  //     return existingFolder.drive_folder_id;
+  //   }
     
-    // Create new folder via n8n
-    console.log('Creating new Drive folder for user:', userEmail);
+  //   // Create new folder via n8n
+  //   console.log('Creating new Drive folder for user:', userEmail);
     
-    const response = await axios.post(
-      process.env.N8N_CREATE_FOLDER_WEBHOOK_URL, // You'll need to add this env var
-      {
-        userId: userId,
-        email: userEmail,
-        folderName: `RevuNote - ${userEmail}`
-      },
-      { timeout: 30000 }
-    );
+  //   const response = await axios.post(
+  //     process.env.N8N_CREATE_FOLDER_WEBHOOK_URL, // You'll need to add this env var
+  //     {
+  //       userId: userId,
+  //       email: userEmail,
+  //       folderName: `RevuNote - ${userEmail}`
+  //     },
+  //     { timeout: 30000 }
+  //   );
     
-    if (response.data && response.data.folderId) {
-      // Store folder info in database
-      const { error: insertError } = await supabaseAdmin
-        .from('user_drive_folders')
-        .insert({
-          user_id: userId,
-          email: userEmail,
-          drive_folder_id: response.data.folderId,
-          drive_folder_name: response.data.folderName || `RevuNote - ${userEmail}`
-        });
+  //   if (response.data && response.data.folderId) {
+  //     // Store folder info in database
+  //     const { error: insertError } = await supabaseAdmin
+  //       .from('user_drive_folders')
+  //       .insert({
+  //         user_id: userId,
+  //         email: userEmail,
+  //         drive_folder_id: response.data.folderId,
+  //         drive_folder_name: response.data.folderName || `RevuNote - ${userEmail}`
+  //       });
       
-      if (insertError) {
-        console.error('Failed to store folder in DB:', insertError);
-      } else {
-        console.log('Drive folder created and stored:', response.data.folderId);
-      }
+  //     if (insertError) {
+  //       console.error('Failed to store folder in DB:', insertError);
+  //     } else {
+  //       console.log('Drive folder created and stored:', response.data.folderId);
+  //     }
       
-      return response.data.folderId;
-    }
+  //     return response.data.folderId;
+  //   }
     
-    return null;
-  } catch (err) {
-    console.error('Error ensuring user drive folder:', err);
-    return null;
-  }
+  //   return null;
+  // } catch (err) {
+  //   console.error('Error ensuring user drive folder:', err);
+  //   return null;
+  // }
+
+    // Disabled for now - implement later
+  console.log('Folder creation disabled for user:', userEmail);
+  return null;
 }
 
 /* ================= UPLOAD PIPELINE ================= */
@@ -309,11 +313,11 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
     }
 
     // Ensure user has a Drive folder (create if needed)
-    const userFolderId = await ensureUserDriveFolder(req.user.id, req.user.email);
+    const userFolderId = null // await ensureUserDriveFolder(req.user.id, req.user.email);
     
-    if (!userFolderId) {
-      console.warn('Could not get/create user folder, proceeding anyway');
-    }
+    // if (!userFolderId) {
+    //   console.warn('Could not get/create user folder, proceeding anyway');
+    // }
 
     originalPath = req.file.path;
     
