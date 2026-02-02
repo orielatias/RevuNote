@@ -158,7 +158,7 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
     const { error: updateError } = await supabaseAdmin
       .from("user_connections")
       .upsert({
-        id: userId,
+        user_id: userId,
         email: req.user.email,
         google_access_token: providerToken,
         google_refresh_token: providerRefreshToken,
