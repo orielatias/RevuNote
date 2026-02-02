@@ -135,6 +135,65 @@ app.post("/api/get-google-token", async (req, res) => {
   }
 });
 
+/* ================= STORE GOOGLE TOKENS ================= */
+
+app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
+  try {
+    const userId = req.user.id;
+    
+    // Get the provider token from the request headers
+    const authHeader = req.headers.authorization;
+    const token = authHeader.replace("Bearer ", "");
+    
+    // Get session to extract provider tokens
+    const { data: { user }, error: userError } = await supabaseAuth.auth.getUser(token);
+    
+    if (userError || !user) {
+      return res.status(401).json({ error: "Invalid session" });
+    }
+
+    // Note: Getting provider tokens from Supabase session can be tricky
+    // You may need to capture them during the OAuth callback instead
+    const { data, error: sessionError } = await supabaseAuth.auth.getSession();
+    
+    const providerToken = data?.session?.provider_token;
+    const providerRefreshToken = data?.session?.provider_refresh_token;
+    
+    if (!providerRefreshToken) {
+      console.warn("No refresh token in session for user:", userId);
+      return res.status(400).json({ 
+        error: "No refresh token available. User may need to re-authenticate with prompt=consent." 
+      });
+    }
+
+    // Calculate expiration (tokens typically last 1 hour)
+    const expiresAt = new Date(Date.now() + 3600 * 1000);
+
+    // Store in database
+    const { error: updateError } = await supabaseAdmin
+      .from("user_connections")
+      .upsert({
+        id: userId,
+        email: user.email,
+        google_access_token: providerToken,
+        google_refresh_token: providerRefreshToken,
+        google_token_expires_at: expiresAt.toISOString(),
+      });
+
+    if (updateError) {
+      console.error("Failed to store tokens:", updateError);
+      return res.status(500).json({ error: "Failed to store tokens" });
+    }
+
+    console.log("Google tokens stored for user:", userId);
+    return res.json({ success: true });
+
+  } catch (error) {
+    console.error("Error storing tokens:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 /* ================= MULTER ================= */
 
 const upload = multer({
@@ -891,7 +950,13 @@ app.get("/auth", (req, res) => {
       try {
         const { error } = await client.auth.signInWithOAuth({
           provider: "google",
-          options: { redirectTo: "${baseUrl}/uploadpage" }
+          options: { 
+            redirectTo: "${baseUrl}/uploadpage",
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'consent'
+            }
+          }
         });
         if (error) throw error;
       } catch (error) {
@@ -1343,8 +1408,29 @@ app.get("/uploadpage", (req, res) => {
       if (!activeSession) {
         console.error("No session, redirecting");
         window.location.href = "/auth";
+        return;
+      }
+      
+      // Store Google tokens if this is a fresh login
+      try {
+        const storeResponse = await fetch("${baseUrl}/api/store-google-tokens", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + activeSession.access_token,
+            "Content-Type": "application/json"
+          }
+        });
+        
+        if (storeResponse.ok) {
+          console.log(" Google tokens stored");
+        } else {
+          console.warn("Could not store tokens:", await storeResponse.text());
+        }
+      } catch (err) {
+        console.warn("Error storing tokens:", err);
       }
     })();
+
 
     document.getElementById("signout").onclick = async (e) => {
       e.preventDefault();
