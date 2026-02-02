@@ -1422,7 +1422,11 @@ app.get("/uploadpage", (req, res) => {
           headers: {
             "Authorization": "Bearer " + activeSession.access_token,
             "Content-Type": "application/json"
-          }
+          },
+          body: JSON.stringify({
+        providerToken: activeSession.provider_token,
+        providerRefreshToken: activeSession.provider_refresh_token
+      })
         });
         
         if (storeResponse.ok) {
