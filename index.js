@@ -200,6 +200,346 @@ const upload = multer({
   },
 });
 
+/* ================= GOOGLE DRIVE PROXY ENDPOINTS ================= */
+
+// List folders
+app.post("/api/drive/list-folders", async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ error: "userId is required" });
+    }
+
+    // Get user's token
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (!user?.google_refresh_token) {
+      return res.status(404).json({ error: "No Google credentials found" });
+    }
+
+    // Check if token is still valid, refresh if needed
+    let accessToken = user.google_access_token;
+    
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      const now = new Date();
+      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
+
+      if (expiresAt <= fiveMinutesFromNow) {
+        // Refresh the token
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          {
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          }
+        );
+
+        accessToken = tokenResponse.data.access_token;
+
+        // Update token in database
+        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin
+          .from("user_connections")
+          .update({
+            google_access_token: accessToken,
+            google_token_expires_at: expiresAt.toISOString(),
+          })
+          .eq("user_id", userId);
+      }
+    }
+
+    // List folders from Drive
+    const response = await axios.get(
+      "https://www.googleapis.com/drive/v3/files",
+      {
+        params: {
+          q: "mimeType='application/vnd.google-apps.folder'",
+          fields: "files(id,name)"
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      }
+    );
+
+    return res.json(response.data);
+
+  } catch (error) {
+    console.error("Error listing folders:", error.response?.data || error.message);
+    return res.status(500).json({ 
+      error: "Failed to list folders",
+      message: error.response?.data?.error?.message || error.message 
+    });
+  }
+});
+
+// Create folder
+app.post("/api/drive/create-folder", async (req, res) => {
+  try {
+    const { userId, folderName } = req.body;
+
+    if (!userId || !folderName) {
+      return res.status(400).json({ error: "userId and folderName are required" });
+    }
+
+    // Get user's token (same refresh logic as above)
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (!user?.google_refresh_token) {
+      return res.status(404).json({ error: "No Google credentials found" });
+    }
+
+    let accessToken = user.google_access_token;
+    
+    // Check/refresh token (same logic as list-folders)
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      const now = new Date();
+      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
+
+      if (expiresAt <= fiveMinutesFromNow) {
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          {
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          }
+        );
+
+        accessToken = tokenResponse.data.access_token;
+
+        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin
+          .from("user_connections")
+          .update({
+            google_access_token: accessToken,
+            google_token_expires_at: expiresAt.toISOString(),
+          })
+          .eq("user_id", userId);
+      }
+    }
+
+    // Create folder
+    const response = await axios.post(
+      "https://www.googleapis.com/drive/v3/files",
+      {
+        name: folderName,
+        mimeType: "application/vnd.google-apps.folder"
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    return res.json(response.data);
+
+  } catch (error) {
+    console.error("Error creating folder:", error.response?.data || error.message);
+    return res.status(500).json({ 
+      error: "Failed to create folder",
+      message: error.response?.data?.error?.message || error.message 
+    });
+  }
+});
+
+// Create file from text
+app.post("/api/drive/create-file", async (req, res) => {
+  try {
+    const { userId, fileName, fileContent, folderId } = req.body;
+
+    if (!userId || !fileName || !fileContent) {
+      return res.status(400).json({ error: "userId, fileName, and fileContent are required" });
+    }
+
+    // Get token (same logic)
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (!user?.google_refresh_token) {
+      return res.status(404).json({ error: "No Google credentials found" });
+    }
+
+    let accessToken = user.google_access_token;
+    
+    // Refresh if needed (same logic)
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      const now = new Date();
+      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
+
+      if (expiresAt <= fiveMinutesFromNow) {
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          {
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          }
+        );
+
+        accessToken = tokenResponse.data.access_token;
+
+        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin
+          .from("user_connections")
+          .update({
+            google_access_token: accessToken,
+            google_token_expires_at: expiresAt.toISOString(),
+          })
+          .eq("user_id", userId);
+      }
+    }
+
+    // Create multipart upload
+    const boundary = "foo_bar_baz";
+    const metadata = {
+      name: fileName,
+      ...(folderId && { parents: [folderId] })
+    };
+
+    const multipartBody = 
+      `--${boundary}\r\n` +
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+      `${JSON.stringify(metadata)}\r\n` +
+      `--${boundary}\r\n` +
+      `Content-Type: text/plain\r\n\r\n` +
+      `${fileContent}\r\n` +
+      `--${boundary}--`;
+
+    const response = await axios.post(
+      "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+      multipartBody,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": `multipart/related; boundary=${boundary}`
+        }
+      }
+    );
+
+    return res.json(response.data);
+
+  } catch (error) {
+    console.error("Error creating file:", error.response?.data || error.message);
+    return res.status(500).json({ 
+      error: "Failed to create file",
+      message: error.response?.data?.error?.message || error.message 
+    });
+  }
+});
+
+// Move file
+app.post("/api/drive/move-file", async (req, res) => {
+  try {
+    const { userId, fileId, newParentId } = req.body;
+
+    if (!userId || !fileId || !newParentId) {
+      return res.status(400).json({ error: "userId, fileId, and newParentId are required" });
+    }
+
+    // Get token (same logic)
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (!user?.google_refresh_token) {
+      return res.status(404).json({ error: "No Google credentials found" });
+    }
+
+    let accessToken = user.google_access_token;
+    
+    // Refresh if needed
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      const now = new Date();
+      const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
+
+      if (expiresAt <= fiveMinutesFromNow) {
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          {
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          }
+        );
+
+        accessToken = tokenResponse.data.access_token;
+
+        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin
+          .from("user_connections")
+          .update({
+            google_access_token: accessToken,
+            google_token_expires_at: expiresAt.toISOString(),
+          })
+          .eq("user_id", userId);
+      }
+    }
+
+    // Move file
+    const response = await axios.patch(
+      `https://www.googleapis.com/drive/v3/files/${fileId}`,
+      {},
+      {
+        params: {
+          addParents: newParentId,
+          removeParents: "root"
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    return res.json(response.data);
+
+  } catch (error) {
+    console.error("Error moving file:", error.response?.data || error.message);
+    return res.status(500).json({ 
+      error: "Failed to move file",
+      message: error.response?.data?.error?.message || error.message 
+    });
+  }
+});
+
 /* ================= HELPERS ================= */
 
 async function cleanupFiles(...pathsToDelete) {
