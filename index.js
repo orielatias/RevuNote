@@ -165,7 +165,7 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
         google_refresh_token: providerRefreshToken,
         google_token_expires_at: expiresAt.toISOString()},
         {
-          on_conflict: 'user_id','provider'
+          on_conflict: 'user_id, provider'
         }
       );
 
