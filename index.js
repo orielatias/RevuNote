@@ -163,8 +163,11 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
         provider: "google",
         google_access_token: providerToken,
         google_refresh_token: providerRefreshToken,
-        google_token_expires_at: expiresAt.toISOString(),
-      });
+        google_token_expires_at: expiresAt.toISOString()},
+        {
+          on_conflict: 'user_id','provider'
+        }
+      );
 
     if (updateError) {
       console.error("Failed to store tokens:", updateError);

@@ -1,38 +1,65 @@
-<!-- Supabase Auth -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+// Get folders from the HTTP Request response
+const foldersResponse = $('Search files and folders HTTP').all();
+const allFolders = foldersResponse[0].json.files.map(file => ({
+  id: file.id,
+  name: file.name
+}));
 
-<div style="text-align:center; margin-top:80px;">
-  <h1 style="margin-bottom:16px;">Sign in to RevuNote</h1>
-  <p style="margin-bottom:32px;">Continue with Google to upload and organize your notes</p>
+// Get upload payload from webhook
+const uploadBody = $('Upload File').first().json.body;
 
-  <button
-    id="google-login"
-    style="
-      padding:14px 28px;
-      font-size:16px;
-      background:#2c2416;
-      color:white;
-      border:none;
-      cursor:pointer;
-      border-radius:4px;
-    "
-  >
-    Sign in with Google
-  </button>
-</div>
+// Get analyzed text from Gemini
+const analyzedText =
+  $('Analyze an image')
+    .first()
+    .json
+    .content
+    .parts
+    .find(p => p.text)?.text || '';
 
-<script>
-  const supabase = supabase.createClient(
-    "project URl",
-    "anon"
-  );
+return [
+  {
+    json: {
+      folders: allFolders,
+      upload: uploadBody,
+      analyzed_text: analyzedText
+    }
+  }
+];
+```
 
-  document.getElementById("google-login").onclick = async () => {
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: window.location.origin + "/uploadpage"
-      }
-    });
-  };
-</script>
+---
+
+## 4. Replace "Create file from text" Node
+
+**This one's tricky - Google Drive requires multipart upload.**
+
+**Delete the Google Drive node, add HTTP Request:**
+
+- **Method:** `POST`
+- **URL:** `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`
+- **Authentication:** `None`
+- **Headers:**
+  - **Name:** `Authorization`
+  - **Value:** `Bearer ={{ $('HTTP Request').item.json.access_token }}`
+  - **Name:** `Content-Type`
+  - **Value:** `multipart/related; boundary=foo_bar_baz`
+
+- **Send Body:** `Yes`
+- **Body Content Type:** `RAW/Custom`
+- **Body:**
+```
+--foo_bar_baz
+Content-Type: application/json; charset=UTF-8
+
+{
+  "name": "={{ $json['File Name'] }}",
+  "parents": ["={{ $json.matchedFolderId }}"]
+}
+
+--foo_bar_baz
+Content-Type: text/plain
+
+={{ $json.noteText }}
+
+--foo_bar_baz--
