@@ -1287,7 +1287,8 @@ app.get("/auth", (req, res) => {
             redirectTo: "${baseUrl}/uploadpage",
             queryParams: {
               access_type: 'offline',
-              prompt: 'consent'
+              prompt: 'consent', 
+              scope: 'openid email profile https://www.googleapis.com/auth/drive.file'
             }
           }
         });
