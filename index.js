@@ -66,7 +66,7 @@ app.post("/api/get-google-token", async (req, res) => {
     const { data: user, error: fetchError } = await supabaseAdmin
       .from("user_connections")
       .select("google_refresh_token, google_access_token, google_token_expires_at")
-      .eq("id", userId)
+      .eq("user_id", userId)
       .single();
 
     if (fetchError || !user || !user.google_refresh_token) {
@@ -120,7 +120,7 @@ app.post("/api/get-google-token", async (req, res) => {
         google_access_token: tokens.access_token,
         google_token_expires_at: expiresAt.toISOString(),
       })
-      .eq("id", userId);
+      .eq("user_id", userId);
 
     console.log("Token refreshed successfully for user:", userId);
 
@@ -165,7 +165,7 @@ app.post("/api/store-google-tokens", requireAuth, async (req, res) => {
         google_refresh_token: providerRefreshToken,
         google_token_expires_at: expiresAt.toISOString()},
         {
-          on_conflict: 'user_id, provider'
+          onConflict: 'user_id,provider'
         }
       );
 
