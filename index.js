@@ -1744,7 +1744,12 @@ app.get("/uploadpage", (req, res) => {
         window.location.href = "/auth";
         return;
       }
-      
+    console.log("Session data:", {
+      hasProviderToken: !!activeSession.provider_token,
+      hasProviderRefreshToken: !!activeSession.provider_refresh_token,
+      providerToken: activeSession.provider_token?.substring(0, 20) + "...",
+      providerRefreshToken: activeSession.provider_refresh_token?.substring(0, 20) + "..."
+    });
       // Store Google tokens if this is a fresh login
       try {
         const storeResponse = await fetch("${baseUrl}/api/store-google-tokens", {
