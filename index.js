@@ -259,21 +259,40 @@ app.post("/api/drive/list-folders", async (req, res) => {
       }
     }
 
-    // List folders from Drive
-    const response = await axios.get(
-      "https://www.googleapis.com/drive/v3/files",
-      {
-        params: {
-          q: "mimeType='application/vnd.google-apps.folder'",
-          fields: "files(id,name)"
-        },
-        headers: {
-          Authorization: `Bearer ${accessToken}`
-        }
-      }
-    );
+// Fetch ALL folders with pagination
+    let allFolders = [];
+    let pageToken = null;
 
-    return res.json(response.data);
+    do {
+      const params = {
+        q: "mimeType='application/vnd.google-apps.folder' and trashed=false",
+        fields: "files(id,name),nextPageToken",
+        pageSize: 100 // Max per page
+      };
+
+      if (pageToken) {
+        params.pageToken = pageToken;
+      }
+
+      const response = await axios.get(
+        "https://www.googleapis.com/drive/v3/files",
+        {
+          params,
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
+        }
+      );
+
+      if (response.data.files) {
+        allFolders = allFolders.concat(response.data.files);
+      }
+
+      pageToken = response.data.nextPageToken;
+
+    } while (pageToken);
+
+    return res.json({ files: allFolders });
 
   } catch (error) {
     console.error("Error listing folders:", error.response?.data || error.message);
