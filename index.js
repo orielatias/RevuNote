@@ -521,12 +521,12 @@ app.post("/api/drive/move-file", async (req, res) => {
 
         accessToken = tokenResponse.data.access_token;
 
-        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        const newExpiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
         await supabaseAdmin
           .from("user_connections")
           .update({
             google_access_token: accessToken,
-            google_token_expires_at: expiresAt.toISOString(),
+            google_token_expires_at: newExpiresAt.toISOString(),
           })
           .eq("user_id", userId);
       }
