@@ -1307,7 +1307,7 @@ app.get("/auth", (req, res) => {
             queryParams: {
               access_type: 'offline',
               prompt: 'consent', 
-              scope: 'openid email profile https://www.googleapis.com/auth/drive.file'
+              scope: 'openid email profile https://www.googleapis.com/auth/drive'
             }
           }
         });
