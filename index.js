@@ -478,7 +478,7 @@ app.post("/api/drive/create-file", async (req, res) => {
 });
 
 // Move file
-app.post("/api/drive/move-file", async (req, res) => {
+app.patch("/api/drive/move-file", async (req, res) => {
   try {
     const { userId, fileId, newParentId } = req.body;
 
