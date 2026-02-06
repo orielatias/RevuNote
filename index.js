@@ -265,7 +265,7 @@ app.post("/api/drive/list-folders", async (req, res) => {
 
     do {
       const params = {
-        q: "mimeType='application/vnd.google-apps.folder' and trashed=false",
+        q: "mimeType='application/vnd.google-apps.folder' and trashed=false and 'me' in owners",
         fields: "files(id,name),nextPageToken",
         pageSize: 100 // Max per page
       };
