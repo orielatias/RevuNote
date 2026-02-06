@@ -2323,6 +2323,40 @@ app.get("/landing", (req, res) => {
 </html>`);
 });
 
+/* ================= Look up User ID by Email ===================*/
+// Look up user ID by email
+app.post("/api/get-user-id-by-email", async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ error: "Email is required" });
+    }
+
+    const { data: user, error } = await supabaseAdmin
+      .from("user_connections")
+      .select("user_id, email")
+      .eq("email", email)
+      .single();
+    
+    if (error || !user) {
+      return res.status(404).json({ 
+        error: "User not found. Please sign in to RevuNote first.",
+        email: email 
+      });
+    }
+    
+    return res.json({ 
+      userId: user.user_id,
+      email: user.email 
+    });
+    
+  } catch (error) {
+    console.error("Error looking up user:", error);
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 /* ================= PRIVACY POLICY PAGE ================= */
 
 app.get("/privacy", (req, res) => {
