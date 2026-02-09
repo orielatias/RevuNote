@@ -2238,7 +2238,7 @@ app.get("/landing", (req, res) => {
     <section class="hero">
       <div class="container">
         <h1>Document intelligence<br/>for serious work</h1>
-        <p class="subtitle">Extract, organize, and preserve information from research materials with precision. Built for sustained intellectual work.</p>
+        <p class="subtitle">Extract, organize, and preserve information from research materials with precision. Built for intellectual work.</p>
         <div>
           <a href="${baseUrl}/auth" class="cta-primary">Sign in</a>
           <a href="#features" class="cta-secondary">Learn more</a>
