@@ -1,5 +1,6 @@
 const express = require("express");
 const multer = require("multer");
+const cors = require("cors");
 const fs = require("fs").promises;
 const axios = require("axios");
 const sharp = require("sharp");
@@ -7,7 +8,6 @@ const Tesseract = require("tesseract.js");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 const FormData = require('form-data');
-const cors = require("cors");
 
 const app = express();
 
