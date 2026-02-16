@@ -7,8 +7,20 @@ const Tesseract = require("tesseract.js");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 const FormData = require('form-data');
+const cors = require("cors");
 
 const app = express();
+
+app.use(cors({
+  origin: [
+    'https://www.revunotetyh.space',
+    'https://revunotetyh.space',
+    'http://localhost:3000'  // for local testing
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 
 // Add these middleware lines:
 app.use(express.json());
