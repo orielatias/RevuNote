@@ -2250,7 +2250,7 @@ app.get('/landing', (req, res) => {
       <!-- Hero Section -->
       <section class="hero">
         <div class="hero-content">
-          <h1>Document Intelligence for Serious Work</h1>
+          <h1>Document Intelligence</h1>
           <p>Extract, organize, and preserve information from research materials with precision. Built for intellectual work.</p>
           <a href="/auth" class="btn-primary">Get Started</a>
         </div>
