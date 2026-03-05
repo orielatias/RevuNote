@@ -64,7 +64,7 @@ async function requireAuth(req, res, next) {
 }
 
 // Serve static files
-app.use('/images', express.static(path.join(__dirname, 'public/images')));
+app.use(express.static(path.join(__dirname, 'public')));
 
 /* ================= TOKEN BROKER ENDPOINT ================= */
 
