@@ -1908,431 +1908,363 @@ app.get("/uploadpage", (req, res) => {
 
 /* ================= LANDING PAGE ================= */
 
-app.get("/landing", (req, res) => {
-  const baseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
-  
-  res.send(`<!DOCTYPE html>
-<html lang="en">  
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RevuNote — Document Intelligence for Serious Work</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <style>
-    * { 
-      box-sizing: border-box; 
-      margin: 0; 
-      padding: 0; 
-    }
-    
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #fafaf8;
-      color: #2c2416;
-      line-height: 1.6;
-      font-weight: 300;
-      font-size: 16px;
-    }
-    
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 0 40px;
-    }
-    
-    /* Header */
-    header {
-      padding: 48px 0;
-      border-bottom: 1px solid #e8e3da;
-    }
-    
-    .header-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    
-    .logo {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 20px;
-      font-weight: 300;
-      letter-spacing: 0.5px;
-      color: #2c2416;
-    }
-    
-    .header-nav a {
-      color: #6b5d4f;
-      text-decoration: none;
-      font-size: 14px;
-      padding: 10px 24px;
-      border: 1px solid transparent;
-      transition: all 0.2s ease;
-      letter-spacing: 0.3px;
-    }
-    
-    .header-nav a:hover {
-      color: #2c2416;
-      border-color: #d1c7b8;
-    }
-    
-    /* Hero */
-    .hero {
-      padding: 120px 0 140px;
-      text-align: center;
-    }
-    
-    h1 {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 52px;
-      font-weight: 300;
-      line-height: 1.2;
-      margin-bottom: 24px;
-      letter-spacing: -0.5px;
-      color: #2c2416;
-    }
-    
-    .subtitle {
-      font-size: 18px;
-      color: #6b5d4f;
-      max-width: 600px;
-      margin: 0 auto 48px;
-      line-height: 1.7;
-      font-weight: 300;
-    }
-    
-    .cta-primary {
-      display: inline-block;
-      padding: 16px 40px;
-      background: #2c2416;
-      color: #fafaf8;
-      text-decoration: none;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      border: 1px solid #2c2416;
-      transition: all 0.3s ease;
-      margin-right: 16px;
-    }
-    
-    .cta-primary:hover {
-      background: #3d3222;
-      border-color: #3d3222;
-    }
-    
-    .cta-secondary {
-      display: inline-block;
-      padding: 16px 40px;
-      background: transparent;
-      color: #6b5d4f;
-      text-decoration: none;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      border: 1px solid #d1c7b8;
-      transition: all 0.3s ease;
-    }
-    
-    .cta-secondary:hover {
-      border-color: #2c2416;
-      color: #2c2416;
-    }
-    
-    /* Features */
-    .features {
-      padding: 100px 0;
-      border-top: 1px solid #e8e3da;
-    }
-    
-    .section-label {
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      font-size: 11px;
-      color: #a89680;
-      margin-bottom: 48px;
-      text-align: center;
-      font-weight: 500;
-    }
-    
-    .features-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 80px 60px;
-      margin-top: 80px;
-    }
-    
-    .feature {
-      padding: 0;
-    }
-    
-    .feature-title {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 22px;
-      font-weight: 400;
-      margin-bottom: 16px;
-      color: #2c2416;
-    }
-    
-    .feature-description {
-      font-size: 15px;
-      color: #6b5d4f;
-      line-height: 1.8;
-    }
-    
-    /* Principle */
-    .principle {
-      padding: 100px 0;
-      border-top: 1px solid #e8e3da;
-      text-align: center;
-    }
-    
-    .principle-content {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-    
-    .principle h2 {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 32px;
-      font-weight: 300;
-      margin-bottom: 28px;
-      line-height: 1.4;
-      color: #2c2416;
-    }
-    
-    .principle p {
-      font-size: 16px;
-      color: #6b5d4f;
-      line-height: 1.9;
-      margin-bottom: 20px;
-    }
-    
-    /* Audience */
-    .audience {
-      padding: 100px 0;
-      border-top: 1px solid #e8e3da;
-    }
-    
-    .audience h2 {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 32px;
-      font-weight: 300;
-      margin-bottom: 60px;
-      text-align: center;
-      color: #2c2416;
-    }
-    
-    .audience-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 48px;
-      margin-top: 60px;
-    }
-    
-    .audience-item {
-      text-align: center;
-      padding: 40px 20px;
-    }
-    
-    .audience-item h3 {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 18px;
-      font-weight: 400;
-      margin-bottom: 16px;
-      color: #2c2416;
-    }
-    
-    .audience-item p {
-      font-size: 14px;
-      color: #6b5d4f;
-      line-height: 1.7;
-    }
-    
-    /* Footer */
-    footer {
-      padding: 80px 0 60px;
-      border-top: 1px solid #e8e3da;
-      margin-top: 100px;
-    }
-    
-    .footer-content {
-      text-align: center;
-    }
-    
-    .footer-logo {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 18px;
-      font-weight: 300;
-      margin-bottom: 20px;
-      color: #2c2416;
-    }
-    
-    .footer-tagline {
-      font-size: 13px;
-      color: #a89680;
-      margin-bottom: 40px;
-      letter-spacing: 0.5px;
-    }
-    
-    .footer-nav {
-      display: flex;
-      justify-content: center;
-      gap: 32px;
-      margin-bottom: 40px;
-    }
-    
-    .footer-nav a {
-      color: #6b5d4f;
-      text-decoration: none;
-      font-size: 13px;
-      transition: color 0.2s ease;
-    }
-    
-    .footer-nav a:hover {
-      color: #2c2416;
-    }
-    
-    .footer-legal {
-      font-size: 12px;
-      color: #a89680;
-    }
-    
-    @media (max-width: 768px) {
-      .container {
-        padding: 0 24px;
-      }
-      
-      h1 {
-        font-size: 36px;
-      }
-      
-      .subtitle {
-        font-size: 16px;
-      }
-      
-      .features-grid,
-      .audience-grid {
-        grid-template-columns: 1fr;
-        gap: 60px;
-      }
-      
-      .hero {
-        padding: 80px 0 100px;
-      }
-      
-      .cta-primary,
-      .cta-secondary {
-        display: block;
-        margin: 8px 0;
-      }
-      
-      .header-content {
-        flex-direction: column;
-        gap: 24px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="container">
-      <div class="header-content">
+app.get('/landing', (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>RevuNote - Document Intelligence for Serious Work</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+        
+        body {
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+          background: #0a0a0a;
+          color: #ffffff;
+          overflow-x: hidden;
+        }
+        
+        /* Navigation */
+        nav {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 20px 60px;
+          background: rgba(10, 10, 10, 0.8);
+          backdrop-filter: blur(10px);
+          z-index: 1000;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+          font-size: 28px;
+          font-weight: 700;
+          letter-spacing: -0.5px;
+          color: #ffffff;
+        }
+        
+        .nav-links {
+          display: flex;
+          gap: 40px;
+          align-items: center;
+        }
+        
+        .nav-links a {
+          color: rgba(255, 255, 255, 0.7);
+          text-decoration: none;
+          font-size: 15px;
+          transition: color 0.3s;
+          font-weight: 500;
+        }
+        
+        .nav-links a:hover {
+          color: #ffffff;
+        }
+        
+        .btn-login {
+          padding: 10px 24px;
+          background: transparent;
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          color: #ffffff;
+          border-radius: 6px;
+          cursor: pointer;
+          transition: all 0.3s;
+          font-weight: 500;
+          text-decoration: none;
+          display: inline-block;
+        }
+        
+        .btn-login:hover {
+          background: rgba(255, 255, 255, 0.1);
+          border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* Hero Section */
+        .hero {
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          padding: 0 60px;
+          position: relative;
+          background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+        
+        .hero-content {
+          max-width: 650px;
+          padding-top: 80px;
+        }
+        
+        .hero h1 {
+          font-size: 64px;
+          font-weight: 700;
+          line-height: 1.1;
+          margin-bottom: 24px;
+          letter-spacing: -2px;
+        }
+        
+        .hero p {
+          font-size: 20px;
+          color: rgba(255, 255, 255, 0.7);
+          line-height: 1.6;
+          margin-bottom: 40px;
+          font-weight: 400;
+        }
+        
+        .btn-primary {
+          padding: 16px 36px;
+          background: #ffffff;
+          color: #0a0a0a;
+          border: none;
+          border-radius: 8px;
+          font-size: 16px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.3s;
+          text-decoration: none;
+          display: inline-block;
+        }
+        
+        .btn-primary:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Hero Image/Visual */
+        .hero-visual {
+          position: absolute;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 50%;
+          height: 80vh;
+          background: url('https://images.unsplash.com/photo-1551434678-e076c223a692?w=1200') center/cover;
+          opacity: 0.3;
+          border-radius: 20px 0 0 20px;
+          filter: blur(2px);
+        }
+        
+        /* Trust Logos */
+        .trust-section {
+          padding: 60px;
+          background: rgba(255, 255, 255, 0.02);
+          border-top: 1px solid rgba(255, 255, 255, 0.1);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .trust-title {
+          text-align: center;
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.5);
+          text-transform: uppercase;
+          letter-spacing: 2px;
+          margin-bottom: 40px;
+          font-weight: 600;
+        }
+        
+        .trust-logos {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 60px;
+          flex-wrap: wrap;
+          opacity: 0.6;
+        }
+        
+        .trust-logo {
+          font-size: 24px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Features Section */
+        .features {
+          padding: 120px 60px;
+          background: #0a0a0a;
+        }
+        
+        .features h2 {
+          font-size: 48px;
+          font-weight: 700;
+          text-align: center;
+          margin-bottom: 80px;
+          letter-spacing: -1px;
+        }
+        
+        .feature-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 40px;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        
+        .feature-card {
+          padding: 40px;
+          background: rgba(255, 255, 255, 0.03);
+          border-radius: 16px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: rgba(255, 255, 255, 0.2);
+          transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+          font-size: 36px;
+          margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+          font-size: 24px;
+          margin-bottom: 12px;
+          font-weight: 600;
+        }
+        
+        .feature-card p {
+          color: rgba(255, 255, 255, 0.6);
+          line-height: 1.6;
+          font-size: 16px;
+        }
+        
+        /* CTA Section */
+        .cta {
+          padding: 100px 60px;
+          background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+          text-align: center;
+        }
+        
+        .cta h2 {
+          font-size: 48px;
+          font-weight: 700;
+          margin-bottom: 20px;
+          letter-spacing: -1px;
+        }
+        
+        .cta p {
+          font-size: 20px;
+          color: rgba(255, 255, 255, 0.7);
+          margin-bottom: 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+          nav {
+            padding: 20px 30px;
+          }
+          
+          .hero {
+            padding: 0 30px;
+          }
+          
+          .hero h1 {
+            font-size: 40px;
+          }
+          
+          .hero-visual {
+            display: none;
+          }
+          
+          .features {
+            padding: 60px 30px;
+          }
+          
+          .feature-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <!-- Navigation -->
+      <nav>
         <div class="logo">RevuNote</div>
-        <nav class="header-nav">
-          <a href="${baseUrl}/landing">Home</a>
-          <a href="${baseUrl}/privacy">Privacy</a>
-          <a href="${baseUrl}/auth">Sign in</a>
-        </nav>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <h1>Document intelligence<br/>for serious work</h1>
-        <p class="subtitle">Extract, organize, and preserve information from research materials with precision. Built for intellectual work.</p>
-        <div>
-          <a href="${baseUrl}/auth" class="cta-primary">Sign in</a>
-          <a href="#features" class="cta-secondary">Learn more</a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/auth" class="btn-login">Sign In</a>
         </div>
-      </div>
-    </section>
-
-    <section class="features" id="features">
-      <div class="container">
-        <div class="section-label">Capabilities</div>
-        <div class="features-grid">
-          <div class="feature">
-            <h3 class="feature-title">Structured extraction</h3>
-            <p class="feature-description">Optical character recognition converts scanned documents, images, and PDFs into searchable, editable text while preserving document fidelity.</p>
-          </div>
-          <div class="feature">
-            <h3 class="feature-title">Intelligent organization</h3>
-            <p class="feature-description">Automatic categorization and metadata assignment ensure information remains findable across large document collections.</p>
-          </div>
-          <div class="feature">
-            <h3 class="feature-title">Contextual linking</h3>
-            <p class="feature-description">Connections between related materials surface automatically, building a coherent knowledge base from discrete sources.</p>
-          </div>
-          <div class="feature">
-            <h3 class="feature-title">Long-term continuity</h3>
-            <p class="feature-description">Built for sustained use across months and years. Your notes remain accessible, structured, and useful over time.</p>
-          </div>
+      </nav>
+      
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-content">
+          <h1>Document Intelligence for Serious Work</h1>
+          <p>Extract, organize, and preserve information from research materials with precision. Built for intellectual work.</p>
+          <a href="/auth" class="btn-primary">Get Started</a>
         </div>
-      </div>
-    </section>
-
-    <section class="principle">
-      <div class="container">
-        <div class="principle-content">
-          <div class="section-label">Design principle</div>
-          <h2>Information should serve thought, not distract from it</h2>
-          <p>RevuNote exists to reduce friction between reading and retention. We believe knowledge work requires tools that respect complexity without adding to it.</p>
-          <p>No dashboards. No gamification. No superficial engagement metrics. Just reliable infrastructure for managing ideas at scale.</p>
+        <div class="hero-visual"></div>
+      </section>
+      
+      <!-- Trust Section -->
+      <section class="trust-section">
+        <div class="trust-title">Trusted by Students & Researchers</div>
+        <div class="trust-logos">
+          <div class="trust-logo">Google Drive</div>
+          <div class="trust-logo">AI-Powered</div>
+          <div class="trust-logo">Secure</div>
         </div>
-      </div>
-    </section>
-
-    <section class="audience">
-      <div class="container">
-        <div class="section-label">Built for</div>
-        <h2>Those who work deeply with information</h2>
-        <div class="audience-grid">
-          <div class="audience-item">
-            <h3>Researchers</h3>
-            <p>Managing literature reviews, field notes, and archival materials across extended projects.</p>
+      </section>
+      
+      <!-- Features -->
+      <section class="features" id="features">
+        <h2>Everything You Need</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Smart Organization</h3>
+            <p>AI automatically categorizes your documents into relevant folders based on content analysis.</p>
           </div>
-          <div class="audience-item">
-            <h3>Graduate students</h3>
-            <p>Building comprehensive reference systems for dissertations and long-form academic work.</p>
+          <div class="feature-card">
+            <div class="feature-icon">🔍</div>
+            <h3>OCR & Extraction</h3>
+            <p>Extract text from images and handwritten notes with advanced OCR technology.</p>
           </div>
-          <div class="audience-item">
-            <h3>Knowledge workers</h3>
-            <p>Organizing reports, case studies, and institutional knowledge for strategic decision-making.</p>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Privacy First</h3>
+            <p>Your documents are processed securely. We never train AI models on your data.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Instant Processing</h3>
+            <p>Upload from anywhere - Google Docs, WhatsApp, or web. Organized in seconds.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Multi-Platform</h3>
+            <p>Works seamlessly across Google Docs add-on, web upload, and WhatsApp integration.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎯</div>
+            <h3>Research Ready</h3>
+            <p>Built specifically for academic work, research papers, and professional documentation.</p>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="footer-content">
-        <div class="footer-logo">RevuNote</div>
-        <div class="footer-tagline">Document Intelligence</div>
-        <nav class="footer-nav">
-          <a href="${baseUrl}/auth">Sign in</a>
-          <a href="${baseUrl}/privacy">Privacy</a>
-          <a href="mailto:contact@revunotetyh.space">Contact</a>
-        </nav>
-        <div class="footer-legal">
-          © 2026 RevuNote. All rights reserved.
-        </div>
-      </div>
-    </div>
-  </footer>
-</body>
-</html>`);
+      </section>
+      
+      <!-- CTA -->
+      <section class="cta">
+        <h2>Ready to Get Organized?</h2>
+        <p>Join students and researchers using RevuNote to manage their documents.</p>
+        <a href="/auth" class="btn-primary">Start Free</a>
+      </section>
+    </body>
+    </html>
+  `);
 });
 
 /* ================= Look up User ID by Email ===================*/
