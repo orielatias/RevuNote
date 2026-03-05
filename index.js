@@ -2069,6 +2069,198 @@ app.get('/landing', (req, res) => {
         .trust-logos {
           display: flex;
           justify-content: center;
+          align-items: center;
+          gap: 60px;
+          flex-wrap: wrap;
+          opacity: 0.6;
+        }
+        
+        .trust-logo {
+          font-size: 24px;
+          font-weight: 600;
+          color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Features Section */
+        .features {
+          padding: 120px 60px;
+          background: #0a0a0a;
+        }
+        
+        .features h2 {
+          font-size: 48px;
+          font-weight: 700;
+          text-align: center;
+          margin-bottom: 80px;
+          letter-spacing: -1px;
+        }
+        
+        .feature-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 40px;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        
+        .feature-card {
+          padding: 40px;
+          background: rgba(255, 255, 255, 0.03);
+          border-radius: 16px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+          background: rgba(255, 255, 255, 0.05);
+          border-color: rgba(255, 255, 255, 0.2);
+          transform: translateY(-4px);
+        }
+        
+        .feature-card h3 {
+          font-size: 24px;
+          margin-bottom: 12px;
+          font-weight: 600;
+        }
+        
+        .feature-card p {
+          color: rgba(255, 255, 255, 0.6);
+          line-height: 1.6;
+          font-size: 16px;
+        }
+        
+        /* CTA Section */
+        .cta {
+          padding: 100px 60px;
+          background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+          text-align: center;
+        }
+        
+        .cta h2 {
+          font-size: 48px;
+          font-weight: 700;
+          margin-bottom: 20px;
+          letter-spacing: -1px;
+        }
+        
+        .cta p {
+          font-size: 20px;
+          color: rgba(255, 255, 255, 0.7);
+          margin-bottom: 40px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+          nav {
+            padding: 20px 30px;
+          }
+          
+          .nav-links {
+            gap: 20px;
+          }
+          
+          .hero {
+            padding: 0 30px;
+          }
+          
+          .hero h1 {
+            font-size: 40px;
+          }
+          
+          .features {
+            padding: 60px 30px;
+          }
+          
+          .features h2 {
+            font-size: 36px;
+          }
+          
+          .feature-grid {
+            grid-template-columns: 1fr;
+          }
+          
+          .cta {
+            padding: 60px 30px;
+          }
+          
+          .cta h2 {
+            font-size: 36px;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <!-- Navigation -->
+      <nav>
+        <div class="logo">RevuNote</div>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#about">About</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/auth" class="btn-login">Sign In</a>
+        </div>
+      </nav>
+      
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-content">
+          <h1>Document Intelligence for Serious Work</h1>
+          <p>Extract, organize, and preserve information from research materials with precision. Built for intellectual work.</p>
+          <a href="/auth" class="btn-primary">Get Started</a>
+        </div>
+      </section>
+      
+      <!-- Trust Section -->
+      <section class="trust-section">
+        <div class="trust-title">Trusted by Students & Researchers</div>
+        <div class="trust-logos">
+          <div class="trust-logo">Google Drive</div>
+          <div class="trust-logo">AI-Powered</div>
+          <div class="trust-logo">Secure</div>
+        </div>
+      </section>
+      
+      <!-- Features -->
+      <section class="features" id="features">
+        <h2>Everything You Need</h2>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>Smart Organization</h3>
+            <p>AI automatically categorizes your documents into relevant folders based on content analysis.</p>
+          </div>
+          <div class="feature-card">
+            <h3>OCR & Extraction</h3>
+            <p>Extract text from images and handwritten notes with advanced OCR technology.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Privacy First</h3>
+            <p>Your documents are processed securely. We never train AI models on your data.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Instant Processing</h3>
+            <p>Upload from anywhere - Google Docs, WhatsApp, or web. Organized in seconds.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Multi-Platform</h3>
+            <p>Works seamlessly across Google Docs add-on, web upload, and WhatsApp integration.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Research Ready</h3>
+            <p>Built specifically for academic work, research papers, and professional documentation.</p>
+          </div>
+        </div>
+      </section>
+      
+      <!-- CTA -->
+      <section class="cta">
+        <h2>Ready to Get Organized?</h2>
+        <p>Join students and researchers using RevuNote to manage their documents.</p>
+        <a href="/auth" class="btn-primary">Start Free</a>
+      </section>
+    </body>
+    </html>
+  `);
+});
 
 /* ================= Look up User ID by Email ===================*/
 // Look up user ID by email
