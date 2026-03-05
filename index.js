@@ -7,7 +7,6 @@ const sharp = require("sharp");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 const FormData = require('form-data');
-const path = require('path');
 
 const app = express();
 
