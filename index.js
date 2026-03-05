@@ -573,9 +573,6 @@ app.patch("/api/drive/move-file", async (req, res) => {
   }
 });
 
-// ===== ADD THESE ENDPOINTS TO index.js =====
-// Place them after your existing /api/drive/* endpoints
-
 /* ================= WHATSAPP PHONE LINKING ================= */
 
 // Step 1: User texts "connect" to WhatsApp bot
