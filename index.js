@@ -573,6 +573,294 @@ app.patch("/api/drive/move-file", async (req, res) => {
   }
 });
 
+// ===== ADD THESE ENDPOINTS TO index.js =====
+// Place them after your existing /api/drive/* endpoints
+
+/* ================= WHATSAPP PHONE LINKING ================= */
+
+// Step 1: User texts "connect" to WhatsApp bot
+// n8n calls this to generate a one-time link
+app.post("/api/whatsapp/generate-link", async (req, res) => {
+  try {
+    const { phoneNumber } = req.body;
+    if (!phoneNumber) return res.status(400).json({ error: "phoneNumber required" });
+
+    // Store pending link with 15 min expiry
+    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+    await supabaseAdmin.from("whatsapp_pending_links").upsert({
+      phone_number: phoneNumber,
+      token,
+      expires_at: expiresAt
+    }, { onConflict: "phone_number" });
+
+    const baseUrl = process.env.PUBLIC_BASE_URL || "http://localhost:3000";
+    const link = `${baseUrl}/whatsapp-connect?token=${token}`;
+
+    return res.json({ link });
+  } catch (err) {
+    console.error("generate-link error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Step 2: User clicks link, lands here, must be logged in
+app.get("/whatsapp-connect", async (req, res) => {
+  const { token } = req.query;
+  const baseUrl = process.env.PUBLIC_BASE_URL || "http://localhost:3000";
+
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Connect WhatsApp — RevuNote</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0a; color: #fff;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    }
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 48px 40px;
+      max-width: 440px; width: 100%; text-align: center;
+    }
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 12px; letter-spacing: -1px; }
+    p { color: rgba(255,255,255,0.55); font-size: 16px; line-height: 1.6; margin-bottom: 32px; }
+    .btn {
+      display: inline-block; width: 100%; padding: 16px;
+      background: #fff; color: #0a0a0a;
+      font-size: 15px; font-weight: 600; border: none; border-radius: 8px;
+      cursor: pointer; transition: all 0.3s; font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(255,255,255,0.2); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+    .status { margin-top: 20px; font-size: 14px; color: rgba(255,255,255,0.5); min-height: 20px; }
+    .success { color: #86efac; }
+    .error-msg { color: #fca5a5; }
+    .logo { font-size: 20px; font-weight: 700; margin-bottom: 32px; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">RevuNote</div>
+    <h1>Connect WhatsApp</h1>
+    <p>Sign in to link your WhatsApp number to your RevuNote account. Once connected, send images to the bot and they'll be organized automatically.</p>
+    <button class="btn" id="btn">Sign in with Google</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const { createClient } = supabase;
+    const client = createClient("${process.env.SUPABASE_URL}", "${process.env.SUPABASE_ANON_KEY}");
+    const token = "${token}";
+    const btn = document.getElementById("btn");
+    const status = document.getElementById("status");
+
+    async function tryConnect(session) {
+      btn.disabled = true;
+      status.textContent = "Linking your account...";
+      try {
+        const res = await fetch("${baseUrl}/api/whatsapp/confirm-link", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + session.access_token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ token })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to link");
+        status.innerHTML = '<span class="success">Your WhatsApp is now connected! You can close this tab.</span>';
+        btn.style.display = "none";
+      } catch (err) {
+        status.innerHTML = '<span class="error-msg">' + err.message + '</span>';
+        btn.disabled = false;
+      }
+    }
+
+    (async () => {
+      const { data: { session } } = await client.auth.getSession();
+      if (session) {
+        btn.textContent = "Connect my account";
+        btn.onclick = () => tryConnect(session);
+      } else {
+        btn.onclick = async () => {
+          btn.disabled = true;
+          status.textContent = "Redirecting to Google...";
+          await client.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo: "${baseUrl}/whatsapp-connect?token=${token}",
+              queryParams: { access_type: "offline", prompt: "consent",
+                scope: "openid email profile https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar"
+              }
+            }
+          });
+        };
+        // Auto-try if redirected back after OAuth
+        client.auth.onAuthStateChange(async (event, session) => {
+          if (event === "SIGNED_IN" && session) {
+            await tryConnect(session);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>`);
+});
+
+// Step 3: Confirm the link — called from the connect page
+app.post("/api/whatsapp/confirm-link", requireAuth, async (req, res) => {
+  try {
+    const { token } = req.body;
+    const userId = req.user.id;
+
+    // Look up pending link
+    const { data: pending, error } = await supabaseAdmin
+      .from("whatsapp_pending_links")
+      .select("*")
+      .eq("token", token)
+      .single();
+
+    if (error || !pending) return res.status(404).json({ error: "Invalid or expired link" });
+
+    if (new Date(pending.expires_at) < new Date()) {
+      return res.status(400).json({ error: "Link expired. Text 'connect' to the bot again." });
+    }
+
+    // Save phone number to user's record
+    await supabaseAdmin
+      .from("user_connections")
+      .update({ phone_number: pending.phone_number })
+      .eq("user_id", userId);
+
+    // Clean up used token
+    await supabaseAdmin
+      .from("whatsapp_pending_links")
+      .delete()
+      .eq("token", token);
+
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("confirm-link error:", err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+// Lookup user by phone number (called by n8n)
+app.post("/api/whatsapp/get-user-by-phone", async (req, res) => {
+  try {
+    const { phoneNumber } = req.body;
+    if (!phoneNumber) return res.status(400).json({ error: "phoneNumber required" });
+
+    const { data: user, error } = await supabaseAdmin
+      .from("user_connections")
+      .select("user_id, email, google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("phone_number", phoneNumber)
+      .single();
+
+    if (error || !user) {
+      return res.status(404).json({ error: "not_linked" }); // n8n checks for this
+    }
+
+    return res.json({ userId: user.user_id, email: user.email });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+/* ================= GOOGLE CALENDAR ENDPOINT ================= */
+
+app.post("/api/calendar/create-event", async (req, res) => {
+  try {
+    const { userId, title, description, startDateTime, endDateTime, location, timeZone } = req.body;
+
+    if (!userId || !title || !startDateTime) {
+      return res.status(400).json({ error: "userId, title, and startDateTime required" });
+    }
+
+    // Get user tokens
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (!user?.google_refresh_token) {
+      return res.status(404).json({ error: "No Google credentials found" });
+    }
+
+    // Refresh token if needed
+    let accessToken = user.google_access_token;
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      if (expiresAt <= new Date(Date.now() + 5 * 60000)) {
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
+        );
+        accessToken = tokenResponse.data.access_token;
+        const newExpiry = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin.from("user_connections").update({
+          google_access_token: accessToken,
+          google_token_expires_at: newExpiry.toISOString()
+        }).eq("user_id", userId);
+      }
+    }
+
+    // Build event object
+    const tz = timeZone || "America/New_York";
+    const event = {
+      summary: title,
+      description: description || "",
+      ...(location && { location }),
+      start: {
+        dateTime: startDateTime, // ISO 8601 e.g. "2026-06-14T16:00:00"
+        timeZone: tz
+      },
+      end: {
+        dateTime: endDateTime || new Date(new Date(startDateTime).getTime() + 60 * 60000).toISOString(),
+        timeZone: tz
+      }
+    };
+
+    const response = await axios.post(
+      "https://www.googleapis.com/calendar/v3/calendars/primary/events",
+      event,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json"
+        }
+      }
+    );
+
+    return res.json({
+      success: true,
+      eventId: response.data.id,
+      eventLink: response.data.htmlLink
+    });
+
+  } catch (err) {
+    console.error("Calendar error:", err.response?.data || err.message);
+    return res.status(500).json({ error: err.response?.data?.error?.message || err.message });
+  }
+});
+
 /* ================= HELPERS ================= */
 
 async function cleanupFiles(...pathsToDelete) {
@@ -1303,7 +1591,7 @@ app.get("/auth", (req, res) => {
             queryParams: {
               access_type: 'offline',
               prompt: 'consent',
-              scope: 'openid email profile https://www.googleapis.com/auth/drive'
+              scope: 'openid email profile https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar'
             }
           }
         });
