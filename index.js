@@ -4,10 +4,10 @@ const cors = require("cors");
 const fs = require("fs").promises;
 const axios = require("axios");
 const sharp = require("sharp");
-const Tesseract = require("tesseract.js");
 const path = require("path");
 const { createClient } = require("@supabase/supabase-js");
 const FormData = require('form-data');
+const path = require('path');
 
 const app = express();
 
@@ -63,6 +63,9 @@ async function requireAuth(req, res, next) {
   req.user = data.user;
   next();
 }
+
+// Serve static files
+app.use('/images', express.static(path.join(__dirname, 'public/images')));
 
 /* ================= TOKEN BROKER ENDPOINT ================= */
 
@@ -1930,6 +1933,44 @@ app.get('/landing', (req, res) => {
           overflow-x: hidden;
         }
         
+        /* Background Slideshow */
+        .slideshow {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          z-index: 0;
+          overflow: hidden;
+        }
+        
+        .slideshow-image {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-size: cover;
+          background-position: center;
+          opacity: 0;
+          transition: opacity 2s ease-in-out;
+        }
+        
+        .slideshow-image.active {
+          opacity: 0.4;
+        }
+        
+        .slideshow::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(135deg, rgba(10, 10, 10, 0.7) 0%, rgba(26, 26, 46, 0.8) 100%);
+          z-index: 1;
+        }
+        
         /* Navigation */
         nav {
           position: fixed;
@@ -1989,28 +2030,19 @@ app.get('/landing', (req, res) => {
           border-color: rgba(255, 255, 255, 0.5);
         }
         
-        /* Hero Section with Animated Gradient */
+        /* Hero Section */
         .hero {
           min-height: 100vh;
           display: flex;
           align-items: center;
           padding: 0 60px;
           position: relative;
-          background: linear-gradient(-45deg, #0a0a0a, #1a1a2e, #16213e, #0f3460);
-          background-size: 400% 400%;
-          animation: gradientShift 15s ease infinite;
-        }
-        
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
+          z-index: 10;
         }
         
         .hero-content {
           max-width: 650px;
           padding-top: 80px;
-          z-index: 1;
         }
         
         .hero h1 {
@@ -2023,7 +2055,7 @@ app.get('/landing', (req, res) => {
         
         .hero p {
           font-size: 20px;
-          color: rgba(255, 255, 255, 0.7);
+          color: rgba(255, 255, 255, 0.9);
           line-height: 1.6;
           margin-bottom: 40px;
           font-weight: 400;
@@ -2045,15 +2077,18 @@ app.get('/landing', (req, res) => {
         
         .btn-primary:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+          box-shadow: 0 12px 40px rgba(255, 255, 255, 0.3);
         }
         
         /* Trust Logos */
         .trust-section {
           padding: 60px;
-          background: rgba(255, 255, 255, 0.02);
+          background: rgba(0, 0, 0, 0.6);
+          backdrop-filter: blur(10px);
           border-top: 1px solid rgba(255, 255, 255, 0.1);
           border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+          position: relative;
+          z-index: 10;
         }
         
         .trust-title {
@@ -2084,7 +2119,9 @@ app.get('/landing', (req, res) => {
         /* Features Section */
         .features {
           padding: 120px 60px;
-          background: #0a0a0a;
+          background: rgba(10, 10, 10, 0.95);
+          position: relative;
+          z-index: 10;
         }
         
         .features h2 {
@@ -2132,8 +2169,10 @@ app.get('/landing', (req, res) => {
         /* CTA Section */
         .cta {
           padding: 100px 60px;
-          background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+          background: rgba(10, 10, 10, 0.95);
           text-align: center;
+          position: relative;
+          z-index: 10;
         }
         
         .cta h2 {
@@ -2190,6 +2229,14 @@ app.get('/landing', (req, res) => {
       </style>
     </head>
     <body>
+      <!-- Background Slideshow -->
+      <div class="slideshow">
+        <div class="slideshow-image active" style="background-image: url('/images/office1.png')"></div>
+        <div class="slideshow-image" style="background-image: url('/images/office2.png')"></div>
+        <div class="slideshow-image" style="background-image: url('/images/office3.png')"></div>
+        <div class="slideshow-image" style="background-image: url('/images/office4.png')"></div>
+      </div>
+      
       <!-- Navigation -->
       <nav>
         <div class="logo">RevuNote</div>
@@ -2257,6 +2304,21 @@ app.get('/landing', (req, res) => {
         <p>Join students and researchers using RevuNote to manage their documents.</p>
         <a href="/auth" class="btn-primary">Start Free</a>
       </section>
+      
+      <script>
+        // Slideshow functionality
+        const images = document.querySelectorAll('.slideshow-image');
+        let currentIndex = 0;
+        
+        function nextSlide() {
+          images[currentIndex].classList.remove('active');
+          currentIndex = (currentIndex + 1) % images.length;
+          images[currentIndex].classList.add('active');
+        }
+        
+        // Change image every 5 seconds
+        setInterval(nextSlide, 5000);
+      </script>
     </body>
     </html>
   `);
