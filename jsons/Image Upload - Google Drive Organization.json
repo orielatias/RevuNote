@@ -1,0 +1,530 @@
+{
+  "name": "Image Upload - Google Drive Organization",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const webhookBody = $input.item.json.body;\nconst file = webhookBody.file || {};\n\n// Pass through binary data from webhook\nconst binaryData = $input.item.binary || {};\n\nreturn {\n  json: {\n    userId: webhookBody.userId,\n    userEmail: webhookBody.userEmail,\n    filename: webhookBody.filename || file.filename || 'Untitled',\n    mimeType: file.mimeType || 'image/png'\n  },\n  binary: binaryData  // ← THIS IS THE KEY PART!\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        720
+      ],
+      "id": "80a6ebf1-12dc-4c33-8c8b-8295de45b41f",
+      "name": "Extract File Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "const extractedText = $input.item.json.message?.content || 'No text extracted';\nconst fileData = $('Extract File Data').item.json;\n\nreturn {\n  json: {\n    noteText: $input.first().json.content.parts[0].text,\n    userId: fileData.userId,\n    userEmail: fileData.userEmail,\n    filename: fileData.filename,\n    fileData: fileData.fileData,\n    mimeType: fileData.mimeType\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        720
+      ],
+      "id": "0faf7135-f643-4974-88c7-e84eacf1c14e",
+      "name": "Gather OCR Data"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/list-folders",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ $json.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -336,
+        720
+      ],
+      "id": "cd74e8a4-09bc-4e35-bc87-8006c620f407",
+      "name": "Search Files and folders"
+    },
+    {
+      "parameters": {
+        "jsCode": "const foldersResponse = $input.item.json;\nconst ocrData = $('Gather OCR Data').item.json;\n\nconst allFolders = foldersResponse.files ? foldersResponse.files.map(file => ({\n  id: file.id,\n  name: file.name\n})) : [];\n\nreturn {\n  json: {\n    folders: allFolders,\n    analyzed_text: ocrData.noteText,\n    userId: ocrData.userId,\n    userEmail: ocrData.userEmail,\n    filename: ocrData.filename,\n    noteText: ocrData.noteText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        720
+      ],
+      "id": "c3c88e74-6477-47a8-bab5-49d105333cfa",
+      "name": "Gather Folders"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an intelligent document-organizing AI.\n\nYour task:\n1) Analyze the text content and determine its main topic in 1–3 words (e.g., Math, Science, History, Literature, etc.)\n2) Compare the topic to the provided list of folders\n3) Choose the single best-matching folder based on semantic meaning\n4) If no folder is relevant, return \"none\" for both folder name and folder ID\n\nReturn ONLY valid JSON in this format:\n{\n  \"topic\": \"<1–3 word topic>\",\n  \"matchedFolderName\": \"<folder name or 'none'>\",\n  \"matchedFolderId\": \"<folder id or 'none'>\",\n  \"confidence\": 0-100,\n  \"language\": \"<primary language>\",\n  \"notes\": \"<one short explanation>\"\n}\n\nExtracted text:\n{{ $('Gather Folders').item.json.analyzed_text }}\n\nAvailable folders:\n{{ $('Gather Folders').item.json.folders.map(f => `${f.name} (${f.id})`).join(\", \") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        112,
+        720
+      ],
+      "id": "06943d5f-3eea-4d87-8e90-a78e55a35933",
+      "name": "Folder Determinant",
+      "credentials": {
+        "openAiApi": {
+          "id": "c2jMohUSTwxz7b5N",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw = $input.item.json.message.content;\n\nif (typeof raw === \"string\") {\n  raw = raw.replace(/```json\\s*/i, '').replace(/```$/, '').trim();\n  raw = JSON.parse(raw);\n}\n\nconst gatherFoldersData = $('Gather Folders').item.json;\n\nreturn {\n  json: {\n    topic: raw?.topic ?? null,\n    matchedFolder: raw?.matchedFolderName ?? null,\n    matchedFolderId: raw?.matchedFolderId ?? null,\n    confidence: raw?.confidence ?? null,\n    language: raw?.language ?? null,\n    notes: raw?.notes ?? null,\n    userId: gatherFoldersData.userId,\n    userEmail: gatherFoldersData.userEmail,\n    filename: gatherFoldersData.filename,\n    noteText: gatherFoldersData.noteText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1056,
+        1024
+      ],
+      "id": "30dd6033-630a-4a91-a9e2-82215ef6b1a9",
+      "name": "Folder and Topic Gatherer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "matchedFolder",
+              "value": "={{ $json.matchedFolder }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "matchedFolderId",
+              "value": "={{ $json.matchedFolderId }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "userId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "userEmail",
+              "value": "={{ $json.userEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "filename",
+              "value": "={{ $json.filename }}",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "noteText",
+              "value": "={{ $json.noteText }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -896,
+        1024
+      ],
+      "id": "05752ea0-ee3c-4dc4-941d-ef01aca54484",
+      "name": "Info Carrier"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.matchedFolder }}",
+              "rightValue": "none",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        1024
+      ],
+      "id": "1e9fd5fc-1e56-496a-ac81-da0a2dbacdf2",
+      "name": "Check if Folder Exists"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/create-file",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  fileName: $json.topic + '.txt',\n  fileContent: $json.noteText,\n  folderId: $json.matchedFolderId\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -416,
+        912
+      ],
+      "id": "35baaa5c-02da-4d9f-99b0-0db6279e3192",
+      "name": "Create File (Existing Folder)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/create-folder",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  folderName: $json.topic\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -320,
+        1104
+      ],
+      "id": "16b94159-038d-4a35-b6a7-07776d52958e",
+      "name": "Create Folder"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/create-file",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $('Info Carrier').item.json.userId,\n  fileName: $('Info Carrier').item.json.topic + '.txt',\n  fileContent: $('Info Carrier').item.json.noteText,\n  folderId: $json.id\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -96,
+        1104
+      ],
+      "id": "cc1d5c41-a161-4ec2-b346-3a9781488615",
+      "name": "Create File (New Folder)"
+    },
+    {
+      "parameters": {
+        "resource": "document",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Extract all text, formulas, equations, diagrams, and information from this image. Include mathematical notation, chemical formulas, processes, strategies, or any other content visible.\n\nReturn ONLY the extracted content in this exact format:\n\n[Extracted text and formulas here]",
+        "inputType": "binary",
+        "binaryPropertyName": "file",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -752,
+        720
+      ],
+      "id": "e42c98f4-4d7a-40c6-ae99-ecc430a6858a",
+      "name": "Analyze document",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "zjro6ueaP3B9QRmZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "userId",
+              "value": "={{ $('Info Carrier').item.json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "docId",
+              "value": "={{ $('Info Carrier').item.json.docId }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "matchedFolderId",
+              "value": "={{ $('Info Carrier').item.json.matchedFolderId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        912
+      ],
+      "id": "be019925-4c39-40ce-91a0-b49a600a1d37",
+      "name": "Edit Fields (TRUE)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/create-file",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  fileId: $json.docId,\n  newParentId: $json.matchedFolderId\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        32,
+        912
+      ],
+      "id": "8a30c330-9fb5-4d9c-96ba-ec1b2581d23b",
+      "name": "Move File (Existing Folder)"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revunote-intake",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1152,
+        720
+      ],
+      "id": "53593717-5c4d-4a8a-b5e9-ab00ba10b268",
+      "name": "Image Upload",
+      "webhookId": "upload-image-webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gather OCR Data": {
+      "main": [
+        [
+          {
+            "node": "Search Files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Files and folders": {
+      "main": [
+        [
+          {
+            "node": "Gather Folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather Folders": {
+      "main": [
+        [
+          {
+            "node": "Folder Determinant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder Determinant": {
+      "main": [
+        [
+          {
+            "node": "Folder and Topic Gatherer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder and Topic Gatherer": {
+      "main": [
+        [
+          {
+            "node": "Info Carrier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Info Carrier": {
+      "main": [
+        [
+          {
+            "node": "Check if Folder Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Folder Exists": {
+      "main": [
+        [
+          {
+            "node": "Create File (Existing Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Folder": {
+      "main": [
+        [
+          {
+            "node": "Create File (New Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract File Data": {
+      "main": [
+        [
+          {
+            "node": "Analyze document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze document": {
+      "main": [
+        [
+          {
+            "node": "Gather OCR Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields (TRUE)": {
+      "main": [
+        [
+          {
+            "node": "Move File (Existing Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create File (Existing Folder)": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (TRUE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create File (New Folder)": {
+      "main": [
+        []
+      ]
+    },
+    "Image Upload": {
+      "main": [
+        [
+          {
+            "node": "Extract File Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "ac038a8a-b799-4089-b9d2-0ea2d50babc6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6658368264d368274ba6ee51f32f129679e83446d3ee8b2f1e5170c6966c08d3"
+  },
+  "id": "hmcHpNy4EzOdf7vT",
+  "tags": []
+}

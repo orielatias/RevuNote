@@ -1030,244 +1030,276 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RevuNote – Upload Received</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    
+
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #fafaf8;
-      color: #2c2416;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
-    
-    .container {
-      max-width: 880px;
-      margin: 0 auto;
-      padding: 0 40px;
-      width: 100%;
+
+    /* Slideshow */
+    .slideshow {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      overflow: hidden;
     }
-    
-    /* Header */
-    header {
-      padding: 48px 0;
-      border-bottom: 1px solid #e8e3da;
+
+    .slideshow-image {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
     }
-    
-    .header-content {
+
+    .slideshow-image.active { opacity: 0.75; }
+
+    .slideshow::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(10, 10, 10, 0.3) 0%, rgba(26, 26, 46, 0.4) 100%);
+      z-index: 1;
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 20px 60px;
+      background: rgba(10, 10, 10, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
-    
+
     .logo {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 20px;
-      font-weight: 300;
-      letter-spacing: 0.5px;
-      color: #2c2416;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
       text-decoration: none;
     }
-    
-    .header-nav a {
-      color: #6b5d4f;
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.65);
       text-decoration: none;
-      font-size: 14px;
-      padding: 10px 24px;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 20px;
       border: 1px solid transparent;
-      transition: all 0.2s ease;
-      letter-spacing: 0.3px;
+      border-radius: 6px;
+      transition: all 0.25s;
     }
-    
-    .header-nav a:hover {
-      color: #2c2416;
-      border-color: #d1c7b8;
+
+    .nav-links a:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
     }
-    
-    /* Main Content */
+
+    /* Main */
     main {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 80px 0;
+      padding: 120px 60px 80px;
+      position: relative;
+      z-index: 10;
     }
-    
+
     .success-container {
-      max-width: 580px;
+      max-width: 560px;
       width: 100%;
       text-align: center;
     }
-    
+
     .success-icon {
       width: 64px;
       height: 64px;
       margin: 0 auto 32px;
-      color: #2c2416;
-      opacity: 0.6;
+      color: #ffffff;
+      opacity: 0.7;
     }
-    
+
     h1 {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 42px;
-      font-weight: 300;
-      line-height: 1.2;
-      margin-bottom: 20px;
-      letter-spacing: -0.5px;
-      color: #2c2416;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -2px;
+      color: #ffffff;
     }
-    
+
     .message {
-      font-size: 16px;
-      color: #6b5d4f;
-      margin-bottom: 48px;
+      font-size: 17px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 40px;
       line-height: 1.7;
-      font-weight: 300;
     }
-    
+
     .file-info {
-      background: white;
-      border: 1px solid #e8e3da;
-      padding: 24px;
-      margin-bottom: 48px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 40px;
       text-align: left;
+      backdrop-filter: blur(8px);
     }
-    
+
     .file-name {
-      font-family: 'Crimson Pro', Georgia, serif;
-      font-size: 18px;
-      color: #2c2416;
-      margin-bottom: 8px;
-      font-weight: 400;
+      font-size: 16px;
+      font-weight: 500;
+      color: #ffffff;
+      margin-bottom: 6px;
     }
-    
+
     .file-size {
-      font-size: 14px;
-      color: #6b5d4f;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.45);
     }
-    
+
     .btn {
       display: inline-block;
       padding: 16px 48px;
-      background: #2c2416;
-      color: #fafaf8;
+      background: #ffffff;
+      color: #0a0a0a;
       text-decoration: none;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-      border: 1px solid #2c2416;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 8px;
       transition: all 0.3s ease;
-    }
-    
-    .btn:hover {
-      background: #3d3222;
-      border-color: #3d3222;
-    }
-    
-    /* Footer */
-    footer {
-      padding: 48px 0;
-      border-top: 1px solid #e8e3da;
-    }
-    
-    .footer-content {
+      letter-spacing: 0.2px;
+      width: 100%;
       text-align: center;
     }
-    
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.25);
+    }
+
+    /* Footer */
+    footer {
+      padding: 40px 60px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 10;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-legal {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
     .footer-nav {
       display: flex;
-      justify-content: center;
       gap: 32px;
-      margin-bottom: 24px;
     }
-    
+
     .footer-nav a {
-      color: #6b5d4f;
+      color: rgba(255, 255, 255, 0.4);
       text-decoration: none;
       font-size: 13px;
       transition: color 0.2s ease;
     }
-    
-    .footer-nav a:hover {
-      color: #2c2416;
-    }
-    
-    .footer-legal {
-      font-size: 12px;
-      color: #a89680;
-    }
-    
+
+    .footer-nav a:hover { color: rgba(255, 255, 255, 0.8); }
+
     @media (max-width: 768px) {
-      .container {
-        padding: 0 24px;
-      }
-      
-      h1 {
-        font-size: 32px;
-      }
-      
-      .header-content {
-        flex-direction: column;
-        gap: 24px;
-      }
-      
-      .footer-nav {
-        flex-direction: column;
-        gap: 16px;
-      }
+      nav { padding: 20px 24px; }
+      main { padding: 100px 24px 60px; }
+      h1 { font-size: 36px; letter-spacing: -1px; }
+      footer { padding: 32px 24px; }
+      .footer-content { flex-direction: column; gap: 16px; text-align: center; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="container">
-      <div class="header-content">
-        <a href="/landing" class="logo">RevuNote</a>
-        <nav class="header-nav">
-          <a href="/landing">Home</a>
-          <a href="/uploadpage">Upload</a>
-        </nav>
-      </div>
+
+  <div class="slideshow">
+    <div class="slideshow-image active" style="background-image: url('/images/office1.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office2.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office3.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office4.png')"></div>
+  </div>
+
+  <nav>
+    <a href="/landing" class="logo">RevuNote</a>
+    <div class="nav-links">
+      <a href="/landing">Home</a>
+      <a href="/uploadpage">Upload</a>
     </div>
-  </header>
+  </nav>
 
   <main>
-    <div class="container">
-      <div class="success-container">
-        <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M20 6L9 17l-5-5"/>
-        </svg>
-        
-        <h1>Document received</h1>
-        <p class="message">Your document has been uploaded successfully and is being processed. You'll receive updates if needed.</p>
-        
-        <div class="file-info">
-          <div class="file-name">${safeFilename}</div>
-          <div class="file-size">${safeFilesize}</div>
-        </div>
-        
-        <a href="/uploadpage" class="btn">Upload another document</a>
+    <div class="success-container">
+      <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+
+      <h1>Document received</h1>
+      <p class="message">Your document has been uploaded successfully and is being processed. You'll receive updates if needed.</p>
+
+      <div class="file-info">
+        <div class="file-name">${safeFilename}</div>
+        <div class="file-size">${safeFilesize}</div>
       </div>
+
+      <a href="/uploadpage" class="btn">Upload another document</a>
     </div>
   </main>
 
   <footer>
-    <div class="container">
-      <div class="footer-content">
-        <nav class="footer-nav">
-          <a href="/landing">Home</a>
-          <a href="/privacy">Privacy</a>
-          <a href="mailto:contact@revunotetyh.space">Contact</a>
-        </nav>
-        <div class="footer-legal">
-          © 2026 RevuNote. All rights reserved.
-        </div>
-      </div>
+    <div class="footer-content">
+      <div class="footer-legal">© 2026 RevuNote. All rights reserved.</div>
+      <nav class="footer-nav">
+        <a href="/landing">Home</a>
+        <a href="/privacy">Privacy</a>
+        <a href="mailto:contact@revunotetyh.space">Contact</a>
+      </nav>
     </div>
   </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slideshow-image');
+    let cur = 0;
+    setInterval(() => {
+      slides[cur].classList.remove('active');
+      cur = (cur + 1) % slides.length;
+      slides[cur].classList.add('active');
+    }, 5000);
+  </script>
 </body>
 </html>`);
   } catch (err) {
@@ -1639,13 +1671,36 @@ app.get("/uploadpage", (req, res) => {
       overflow-x: hidden;
     }
 
-    /* Background */
-    .bg {
+    /* Slideshow */
+    .slideshow {
       position: fixed;
       top: 0; left: 0;
       width: 100%; height: 100%;
       z-index: 0;
-      background: linear-gradient(135deg, rgba(10,10,10,0.97) 0%, rgba(26,26,46,0.97) 100%);
+      overflow: hidden;
+    }
+
+    .slideshow-image {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 2s ease-in-out;
+    }
+
+    .slideshow-image.active {
+      opacity: 0.75;
+    }
+
+    .slideshow::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, rgba(10, 10, 10, 0.3) 0%, rgba(26, 26, 46, 0.4) 100%);
+      z-index: 1;
     }
 
     /* Navigation */
@@ -1656,7 +1711,7 @@ app.get("/uploadpage", (req, res) => {
       justify-content: space-between;
       align-items: center;
       padding: 20px 60px;
-      background: rgba(10, 10, 10, 0.85);
+      background: rgba(10, 10, 10, 0.75);
       backdrop-filter: blur(10px);
       z-index: 1000;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -1725,7 +1780,7 @@ app.get("/uploadpage", (req, res) => {
 
     .subtitle {
       font-size: 18px;
-      color: rgba(255, 255, 255, 0.6);
+      color: rgba(255, 255, 255, 0.7);
       margin-bottom: 56px;
       line-height: 1.6;
       font-weight: 400;
@@ -1747,31 +1802,32 @@ app.get("/uploadpage", (req, res) => {
 
     /* Upload Area */
     .upload-area {
-      background: rgba(255, 255, 255, 0.03);
-      border: 2px dashed rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px dashed rgba(255, 255, 255, 0.25);
       border-radius: 16px;
       padding: 80px 40px;
       margin-bottom: 24px;
       cursor: pointer;
       transition: all 0.3s ease;
       text-align: center;
+      backdrop-filter: blur(8px);
     }
 
     .upload-area:hover {
-      border-color: rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     .upload-area.dragover {
       border-color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.12);
       border-style: solid;
     }
 
     .upload-area.has-file {
       border-style: solid;
       border-color: rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     input[type="file"] { display: none; }
@@ -1780,7 +1836,7 @@ app.get("/uploadpage", (req, res) => {
       width: 48px;
       height: 48px;
       margin: 0 auto 24px;
-      opacity: 0.4;
+      opacity: 0.5;
       color: #ffffff;
     }
 
@@ -1792,7 +1848,7 @@ app.get("/uploadpage", (req, res) => {
     }
 
     .upload-hint {
-      color: rgba(255, 255, 255, 0.4);
+      color: rgba(255, 255, 255, 0.5);
       font-size: 14px;
       letter-spacing: 0.3px;
     }
@@ -1801,7 +1857,7 @@ app.get("/uploadpage", (req, res) => {
       display: none;
       margin-top: 28px;
       padding-top: 24px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
 
     .file-info.visible { display: block; }
@@ -1837,7 +1893,7 @@ app.get("/uploadpage", (req, res) => {
 
     .btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.25);
     }
 
     .btn:disabled {
@@ -1926,7 +1982,14 @@ app.get("/uploadpage", (req, res) => {
   </style>
 </head>
 <body>
-  <div class="bg"></div>
+
+  <!-- Slideshow background -->
+  <div class="slideshow">
+    <div class="slideshow-image active" style="background-image: url('/images/office1.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office2.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office3.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office4.png')"></div>
+  </div>
 
   <nav>
     <a href="${baseUrl}/landing" class="logo">RevuNote</a>
@@ -1980,6 +2043,15 @@ app.get("/uploadpage", (req, res) => {
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // Slideshow
+    const slides = document.querySelectorAll('.slideshow-image');
+    let currentSlide = 0;
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 5000);
+
     const { createClient } = supabase;
     const client = createClient("${supabaseUrl}", "${supabaseAnonKey}");
 
@@ -2177,7 +2249,7 @@ app.get('/landing', (req, res) => {
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(135deg, rgba(10, 10, 10, 0.3) 0%, rgba(26, 26, 46, 0.4) 100%);
+          background: linear-gradient(135deg, rgba(10, 10, 10, 0.8) 0%, rgba(26, 26, 46, 0.8) 100%);
           z-index: 1;
         }
         
@@ -2535,7 +2607,7 @@ app.get('/landing', (req, res) => {
 });
 
 /* ================= Look up User ID by Email ===================*/
-// Look up user ID by email
+
 app.post("/api/get-user-id-by-email", async (req, res) => {
   try {
     const { email } = req.body;

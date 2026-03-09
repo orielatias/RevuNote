@@ -1,0 +1,483 @@
+{
+  "name": "Doc Automation - Move to Folders",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/get-user-id-by-email",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  email: $json.body.userEmail\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2560,
+        672
+      ],
+      "id": "2fcae5b0-9830-4df3-a1a9-c0ef1074f7bb",
+      "name": "Get User ID"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/list-folders",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "userId",
+              "value": "={{ $json.userId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2352,
+        672
+      ],
+      "id": "af7dc999-1b69-4ffe-93e3-4091f0c2c2e3",
+      "name": "Search Files and folders1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const foldersResponse = $input.item.json;\n\nconst allFolders = foldersResponse.files ? foldersResponse.files.map(file => ({\n  id: file.id,\n  name: file.name\n})) : [];\n\nconst webhookBody = $('Webhook1').item.json.body;\nconst userLookup = $('Get User ID').item.json;\n\nreturn [{\n  json: {\n    folders: allFolders,\n    analyzed_text: webhookBody.content,\n    userId: userLookup.userId,\n    userEmail: webhookBody.userEmail,\n    filename: webhookBody.title || 'Untitled Document',\n    docId: webhookBody.docId\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2128,
+        672
+      ],
+      "id": "8282edde-a622-411b-9fea-04ffccdd42d8",
+      "name": "Gather Folders1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an intelligent document-organizing AI.\n\nYour task:\n1) Read the document text and identify its main topic in 1–3 words (e.g., Math, Science, History, Literature, etc.)\n2) Compare the topic to the provided list of folders\n3) Choose the single best-matching folder based on semantic meaning\n4) If no folder is relevant, return \"none\" for both folder name and folder ID\n\nReturn ONLY valid JSON in this format:\n{\n  \"topic\": \"<1–3 word topic>\",\n  \"matchedFolderName\": \"<folder name or 'none'>\",\n  \"matchedFolderId\": \"<folder id or 'none'>\",\n  \"confidence\": 0-100,\n  \"language\": \"<primary language>\",\n  \"notes\": \"<one short explanation>\"\n}\n\nDocument text:\n{{ $('Gather Folders1').item.json.analyzed_text }}\n\nAvailable folders:\n{{ $('Gather Folders1').item.json.folders.map(f => `${f.name} (${f.id})`).join(\", \") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1904,
+        672
+      ],
+      "id": "f09f9d21-d986-47d0-9b06-33bedba1ccad",
+      "name": "Folder Determinant1",
+      "credentials": {
+        "openAiApi": {
+          "id": "c2jMohUSTwxz7b5N",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let raw = $input.item.json.message.content;\n\nif (typeof raw === \"string\") {\n  raw = raw.replace(/```json\\s*/i, '').replace(/```$/, '').trim();\n  raw = JSON.parse(raw);\n}\n\nconst gatherFoldersData = $('Gather Folders1').item.json;\n\nreturn [{\n  json: {\n    topic: raw?.topic ?? null,\n    matchedFolder: raw?.matchedFolderName ?? null,\n    matchedFolderId: raw?.matchedFolderId ?? null,\n    confidence: raw?.confidence ?? null,\n    language: raw?.language ?? null,\n    notes: raw?.notes ?? null,\n    userId: gatherFoldersData.userId,\n    userEmail: gatherFoldersData.userEmail,\n    filename: gatherFoldersData.filename,\n    docId: gatherFoldersData.docId\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2800,
+        1024
+      ],
+      "id": "6e42a5cb-7461-4782-af6f-b4a566ccf8a8",
+      "name": "Folder and Topic Gatherer1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.matchedFolder }}",
+              "rightValue": "none",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -2400,
+        1024
+      ],
+      "id": "2dff331c-1e89-4828-8814-a2ec31d6318c",
+      "name": "Check if Folder Exists1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "userId",
+              "value": "={{ $('Info Carrier1').item.json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "docId",
+              "value": "={{ $('Info Carrier1').item.json.docId }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "matchedFolderId",
+              "value": "={{ $('Info Carrier1').item.json.matchedFolderId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2064,
+        912
+      ],
+      "id": "674c10c8-ffba-4929-bf32-f9d111185efb",
+      "name": "Edit Fields (TRUE)"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/move-file",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  fileId: $json.docId,\n  newParentId: $json.matchedFolderId\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1776,
+        912
+      ],
+      "id": "f2ebb0b6-00d1-4cf0-905e-e1380bc4b3ff",
+      "name": "Move File (Existing Folder)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "userId",
+              "value": "={{ $('Info Carrier1').item.json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "docId",
+              "value": "={{ $('Info Carrier1').item.json.docId }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "newFolderId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1952,
+        1120
+      ],
+      "id": "ed3e6be6-a26e-40e6-a078-08f189693432",
+      "name": "Edit Fields (FALSE)"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/move-file",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  fileId: $json.docId,\n  newParentId: $json.newFolderId\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1744,
+        1120
+      ],
+      "id": "1eec4f91-f4e0-4f68-ab0d-2662af0aea7f",
+      "name": "Move File (New Folder)"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "note-create",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2784,
+        672
+      ],
+      "id": "31a1d100-4e9f-49a9-bad3-d5456bb681a2",
+      "name": "Webhook1",
+      "webhookId": "note-create-webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "matchedFolder",
+              "value": "={{ $json.matchedFolder }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "matchedFolderId",
+              "value": "={{ $json.matchedFolderId }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "userId",
+              "value": "={{ $json.userId }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "userEmail",
+              "value": "={{ $json.userEmail }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "filename",
+              "value": "={{ $json.filename }}",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "docId",
+              "value": "={{ $json.docId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2624,
+        1024
+      ],
+      "id": "24b7917f-67db-402b-86fd-1614085584b3",
+      "name": "Info Carrier1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://revunote-0r9p.onrender.com/api/drive/create-folder",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  userId: $json.userId,\n  folderName: $json.topic\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2176,
+        1120
+      ],
+      "id": "ef12ea91-b25d-4e40-a5a5-60559bd75dab",
+      "name": "Create Folder1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get User ID": {
+      "main": [
+        [
+          {
+            "node": "Search Files and folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Files and folders1": {
+      "main": [
+        [
+          {
+            "node": "Gather Folders1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather Folders1": {
+      "main": [
+        [
+          {
+            "node": "Folder Determinant1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder Determinant1": {
+      "main": [
+        [
+          {
+            "node": "Folder and Topic Gatherer1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder and Topic Gatherer1": {
+      "main": [
+        [
+          {
+            "node": "Info Carrier1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if Folder Exists1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (TRUE)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Folder1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields (TRUE)": {
+      "main": [
+        [
+          {
+            "node": "Move File (Existing Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields (FALSE)": {
+      "main": [
+        [
+          {
+            "node": "Move File (New Folder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Get User ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Info Carrier1": {
+      "main": [
+        [
+          {
+            "node": "Check if Folder Exists1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Folder1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (FALSE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "fc053e12-7303-4880-b0e5-64524cb98c46",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6658368264d368274ba6ee51f32f129679e83446d3ee8b2f1e5170c6966c08d3"
+  },
+  "id": "h1Pc03TyXgTEA1tM",
+  "tags": []
+}
