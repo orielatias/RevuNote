@@ -1466,7 +1466,7 @@ app.get("/auth", (req, res) => {
     }
 
     .google-btn:disabled {
-      opacity: 0.4;
+      opacity: 0.75;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
@@ -1897,7 +1897,7 @@ app.get("/uploadpage", (req, res) => {
     }
 
     .btn:disabled {
-      opacity: 0.4;
+      opacity: 0.75;
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
