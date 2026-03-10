@@ -888,7 +888,6 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (m) => map[m]);
 }
 
-
 /* ================= USER DRIVE FOLDER SETUP ================= */
 
 async function ensureUserDriveFolder(userId, userEmail) {
@@ -2664,13 +2663,11 @@ app.get("/privacy", (req, res) => {
       overflow-x: hidden;
     }
 
-    /* Slideshow */
     .slideshow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
     .slideshow-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 2s ease-in-out; }
     .slideshow-image.active { opacity: 0.75; }
     .slideshow::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(10,10,10,0.1) 0%, rgba(26,26,46,0.2) 100%); z-index: 1; }
 
-    /* Navigation */
     nav {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -2684,19 +2681,8 @@ app.get("/privacy", (req, res) => {
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .logo { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #ffffff; text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
 
     .nav-links a {
       color: rgba(255, 255, 255, 0.65);
@@ -2709,11 +2695,7 @@ app.get("/privacy", (req, res) => {
       transition: all 0.25s;
     }
 
-    .nav-links a:hover {
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.05);
-    }
+    .nav-links a:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.2); background: rgba(255, 255, 255, 0.05); }
 
     .btn-signin {
       padding: 10px 24px;
@@ -2728,12 +2710,8 @@ app.get("/privacy", (req, res) => {
       display: inline-block;
     }
 
-    .btn-signin:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.5);
-    }
+    .btn-signin:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.5); }
 
-    /* Main */
     main {
       flex: 1;
       padding: 140px 60px 100px;
@@ -2744,14 +2722,7 @@ app.get("/privacy", (req, res) => {
       z-index: 10;
     }
 
-    .page-title {
-      font-size: 56px;
-      font-weight: 700;
-      line-height: 1.1;
-      margin-bottom: 16px;
-      letter-spacing: -2px;
-      color: #ffffff;
-    }
+    .page-title { font-size: 56px; font-weight: 700; line-height: 1.1; margin-bottom: 16px; letter-spacing: -2px; color: #ffffff; }
 
     .last-updated {
       font-size: 14px;
@@ -2761,75 +2732,20 @@ app.get("/privacy", (req, res) => {
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .content h2 {
-      font-size: 24px;
-      font-weight: 600;
-      margin-top: 52px;
-      margin-bottom: 18px;
-      color: #ffffff;
-      letter-spacing: -0.3px;
-    }
-
-    .content h3 {
-      font-size: 17px;
-      font-weight: 600;
-      margin-top: 28px;
-      margin-bottom: 12px;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .content p {
-      margin-bottom: 18px;
-      color: rgba(255, 255, 255, 0.55);
-      line-height: 1.8;
-      font-size: 15px;
-    }
-
-    .content ul {
-      margin: 16px 0 20px 20px;
-      color: rgba(255, 255, 255, 0.55);
-      line-height: 1.8;
-      font-size: 15px;
-    }
-
+    .content h2 { font-size: 24px; font-weight: 600; margin-top: 52px; margin-bottom: 18px; color: #ffffff; letter-spacing: -0.3px; }
+    .content h3 { font-size: 17px; font-weight: 600; margin-top: 28px; margin-bottom: 12px; color: rgba(255, 255, 255, 0.85); }
+    .content p { margin-bottom: 18px; color: rgba(255, 255, 255, 0.55); line-height: 1.8; font-size: 15px; }
+    .content ul { margin: 16px 0 20px 20px; color: rgba(255, 255, 255, 0.55); line-height: 1.8; font-size: 15px; }
     .content li { margin-bottom: 10px; }
-
-    .content a {
-      color: rgba(255, 255, 255, 0.85);
-      text-decoration: underline;
-      text-decoration-color: rgba(255, 255, 255, 0.25);
-      transition: text-decoration-color 0.2s;
-    }
-
+    .content a { color: rgba(255, 255, 255, 0.85); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.25); transition: text-decoration-color 0.2s; }
     .content a:hover { text-decoration-color: rgba(255, 255, 255, 0.8); }
     .content strong { font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 
-    /* Footer */
-    footer {
-      padding: 40px 60px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      position: relative;
-      z-index: 10;
-    }
-
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
+    footer { padding: 40px 60px; border-top: 1px solid rgba(255, 255, 255, 0.08); position: relative; z-index: 10; }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
     .footer-legal { font-size: 13px; color: rgba(255, 255, 255, 0.3); }
     .footer-nav { display: flex; gap: 32px; }
-
-    .footer-nav a {
-      color: rgba(255, 255, 255, 0.4);
-      text-decoration: none;
-      font-size: 13px;
-      transition: color 0.2s ease;
-    }
-
+    .footer-nav a { color: rgba(255, 255, 255, 0.4); text-decoration: none; font-size: 13px; transition: color 0.2s ease; }
     .footer-nav a:hover { color: rgba(255, 255, 255, 0.8); }
 
     @media (max-width: 768px) {
@@ -2862,13 +2778,14 @@ app.get("/privacy", (req, res) => {
 
   <main>
     <h1 class="page-title">Privacy Policy</h1>
-    <p class="last-updated">Last Updated: January 2026</p>
+    <p class="last-updated">Last Updated: March 2026</p>
 
     <div class="content">
       <p>RevuNote ("RevuNote," "we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our website, applications, and services (collectively, the "Service").</p>
       <p>By accessing or using the Service, you agree to the practices described in this Privacy Policy.</p>
 
       <h2>1. Information We Collect</h2>
+
       <h3>1.1 Information You Provide Directly</h3>
       <p>We collect information you voluntarily provide, including:</p>
       <ul>
@@ -2877,80 +2794,74 @@ app.get("/privacy", (req, res) => {
         <li>Metadata related to uploads (file name, file size, file type)</li>
       </ul>
 
-      <h3>1.2 Authentication Information</h3>
-      <p>When you sign in using Google OAuth, we receive:</p>
+      <h3>1.2 Google User Data We Access</h3>
+      <p>When you sign in using Google OAuth, RevuNote requests access to the following Google user data:</p>
       <ul>
-        <li>Your email address</li>
-        <li>Your name and profile image (if available)</li>
-        <li>A unique user identifier</li>
-        <li>OAuth access and refresh tokens required to provide authorized services</li>
+        <li><strong>Basic profile information:</strong> Your name, email address, and profile picture, used solely to identify your account within RevuNote.</li>
+        <li><strong>Google Drive:</strong> Access to create files and folders in your Google Drive. RevuNote uses this solely to save your processed documents into organized folders in your Drive. We do not read, modify, or delete any existing files you did not upload through RevuNote.</li>
+        <li><strong>Google Calendar (if authorized):</strong> Access to create calendar events on your behalf. RevuNote uses this solely to add events extracted from event invitation images you send through the RevuNote WhatsApp bot. We do not read, modify, or delete any existing calendar events.</li>
+        <li><strong>OAuth tokens:</strong> Access and refresh tokens are stored securely in our database solely to perform the above authorized actions on your behalf.</li>
       </ul>
       <p>We do not collect or store your Google account password.</p>
 
       <h3>1.3 Automatically Collected Information</h3>
-      <p>We may automatically collect limited technical information, such as:</p>
-      <ul>
-        <li>IP address</li>
-        <li>Browser type and device information</li>
-        <li>Usage and diagnostic data</li>
-      </ul>
-      <p>This information is used solely for security, performance monitoring, and service improvement.</p>
+      <p>We may automatically collect limited technical information, such as IP address, browser type, device information, and usage and diagnostic data. This is used solely for security, performance monitoring, and service improvement.</p>
 
-      <h2>2. How We Use Your Information</h2>
-      <p>We use collected information to:</p>
+      <h2>2. How We Use Your Google Data</h2>
+      <p>RevuNote uses your Google user data strictly to provide the features you have authorized:</p>
       <ul>
-        <li>Authenticate and manage user accounts</li>
-        <li>Process and analyze uploaded documents</li>
-        <li>Perform authorized integrations and automations</li>
-        <li>Operate, maintain, and improve the Service</li>
-        <li>Detect, prevent, and address security or technical issues</li>
+        <li><strong>Google Drive access</strong> is used only to save and organize documents you upload through RevuNote into folders in your own Google Drive.</li>
+        <li><strong>Google Calendar access</strong> is used only to create calendar events from event invitations you explicitly share with the RevuNote WhatsApp bot.</li>
+        <li><strong>Profile information</strong> is used to identify and authenticate your account.</li>
+        <li>We do not use your Google data for advertising, profiling, or any purpose beyond what is described above.</li>
+        <li>We do not sell your personal information or Google user data.</li>
       </ul>
-      <p>We do not sell your personal information.</p>
+      <p>RevuNote's use of Google user data complies with the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
-      <h2>3. Third-Party Services</h2>
-      <p>RevuNote relies on third-party services to operate, including but not limited to:</p>
+      <h2>3. Data Sharing</h2>
+      <p>We do not sell, rent, or share your Google user data with third parties for their own purposes. Data may be shared only in the following limited circumstances:</p>
       <ul>
-        <li>Google OAuth for authentication</li>
-        <li>Supabase for authentication and database services</li>
-        <li>n8n for workflow automation</li>
-        <li>Cloud infrastructure providers for hosting and processing</li>
+        <li><strong>Service providers:</strong> We use Supabase for secure database storage of authentication tokens, and cloud hosting providers to operate the Service. These providers receive only the minimum data necessary and are bound by confidentiality obligations.</li>
+        <li><strong>Automation:</strong> We use n8n (self-hosted workflow automation) to process uploaded documents and create Drive files and Calendar events. This runs on our own infrastructure and does not share your data with external third parties.</li>
+        <li><strong>Legal requirements:</strong> We may disclose data if required by law or to protect our legal rights.</li>
+      </ul>
+
+      <h2>4. Data Storage & Protection</h2>
+      <p>We implement the following safeguards to protect your data:</p>
+      <ul>
+        <li>OAuth tokens are stored in an encrypted Supabase database with restricted access.</li>
+        <li>All data transmission uses HTTPS/TLS encryption.</li>
+        <li>Uploaded files are processed and then deleted from our servers — we do not permanently store your uploaded documents on RevuNote servers.</li>
+        <li>Access to production systems and credentials is strictly limited to authorized personnel.</li>
+      </ul>
+
+      <h2>5. Data Retention & Deletion</h2>
+      <ul>
+        <li>Uploaded files are deleted from our servers immediately after processing.</li>
+        <li>Extracted text and metadata may be retained to provide ongoing service functionality.</li>
+        <li>OAuth tokens are retained only as long as your account is active and are deleted or invalidated when your account is removed or you revoke access.</li>
+        <li>You may revoke RevuNote's access to your Google account at any time by visiting <a href="https://myaccount.google.com/permissions" target="_blank">Google Account Permissions</a>.</li>
+        <li>To request deletion of all your RevuNote data, email us at <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a>. We will process your request within 30 days.</li>
+      </ul>
+
+      <h2>6. Third-Party Services</h2>
+      <p>RevuNote relies on the following third-party services to operate:</p>
+      <ul>
+        <li>Google OAuth, Google Drive API, and Google Calendar API — for authentication and authorized integrations</li>
+        <li>Supabase — for authentication and secure database storage</li>
+        <li>n8n (self-hosted) — for workflow automation</li>
+        <li>Cloud infrastructure providers — for hosting and processing</li>
       </ul>
       <p>These services receive only the information necessary to perform their functions and are subject to their own privacy and security obligations.</p>
-
-      <h2>4. Google API and Google Drive Access</h2>
-      <p>If you explicitly authorize RevuNote to access Google services (such as Google Drive):</p>
-      <ul>
-        <li>Access is limited to the scopes you approve</li>
-        <li>OAuth tokens are securely stored and used only to perform actions you initiate</li>
-        <li>Access may be revoked at any time through your Google account settings</li>
-      </ul>
-      <p>RevuNote's use of Google user data complies with the Google API Services User Data Policy, including the Limited Use requirements.</p>
-
-      <h2>5. Data Retention</h2>
-      <ul>
-        <li>Uploaded files may be stored temporarily to perform processing</li>
-        <li>Extracted text and metadata may be retained to provide ongoing service functionality</li>
-        <li>OAuth tokens are retained only as long as necessary and are deleted or invalidated when no longer required</li>
-      </ul>
-      <p>You may request deletion of your data at any time.</p>
-
-      <h2>6. Data Security</h2>
-      <p>We implement reasonable administrative, technical, and organizational safeguards designed to protect your information, including:</p>
-      <ul>
-        <li>Secure authentication mechanisms</li>
-        <li>Encrypted network communications</li>
-        <li>Restricted access to sensitive credentials and systems</li>
-      </ul>
-      <p>While no system can guarantee absolute security, we take appropriate steps to reduce risk.</p>
 
       <h2>7. Your Rights</h2>
       <p>Depending on your jurisdiction, you may have the right to:</p>
       <ul>
-        <li>Access your personal information</li>
+        <li>Access your personal information held by RevuNote</li>
         <li>Request correction or deletion of your data</li>
-        <li>Withdraw consent or revoke authorized integrations</li>
+        <li>Withdraw consent or revoke authorized Google integrations at any time via <a href="https://myaccount.google.com/permissions" target="_blank">Google Account Permissions</a></li>
       </ul>
-      <p>Requests may be submitted using the contact information below.</p>
+      <p>To exercise these rights, contact us at <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a>.</p>
 
       <h2>8. Children's Privacy</h2>
       <p>RevuNote is not intended for individuals under the age of 13. We do not knowingly collect personal information from children.</p>
