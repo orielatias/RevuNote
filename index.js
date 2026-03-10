@@ -1069,7 +1069,7 @@ app.post("/upload", requireAuth, upload.single("file"), async (req, res) => {
       position: absolute;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background: linear-gradient(135deg, rgba(10, 10, 10, 0.3) 0%, rgba(26, 26, 46, 0.4) 100%);
+      background: linear-gradient(135deg, rgba(10, 10, 10, 0.1) 0%, rgba(26, 26, 46, 0.2) 100%);
       z-index: 1;
     }
 
@@ -1699,7 +1699,7 @@ app.get("/uploadpage", (req, res) => {
       position: absolute;
       top: 0; left: 0;
       width: 100%; height: 100%;
-      background: linear-gradient(135deg, rgba(10, 10, 10, 0.3) 0%, rgba(26, 26, 46, 0.4) 100%);
+      background: linear-gradient(135deg, rgba(10, 10, 10, 0.1) 0%, rgba(26, 26, 46, 0.2) 100%);
       z-index: 1;
     }
 
@@ -2664,6 +2664,12 @@ app.get("/privacy", (req, res) => {
       overflow-x: hidden;
     }
 
+    /* Slideshow */
+    .slideshow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+    .slideshow-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 2s ease-in-out; }
+    .slideshow-image.active { opacity: 0.75; }
+    .slideshow::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(10,10,10,0.1) 0%, rgba(26,26,46,0.2) 100%); z-index: 1; }
+
     /* Navigation */
     nav {
       position: fixed;
@@ -2734,6 +2740,8 @@ app.get("/privacy", (req, res) => {
       max-width: 800px;
       margin: 0 auto;
       width: 100%;
+      position: relative;
+      z-index: 10;
     }
 
     .page-title {
@@ -2753,7 +2761,6 @@ app.get("/privacy", (req, res) => {
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* Content */
     .content h2 {
       font-size: 24px;
       font-weight: 600;
@@ -2785,9 +2792,7 @@ app.get("/privacy", (req, res) => {
       font-size: 15px;
     }
 
-    .content li {
-      margin-bottom: 10px;
-    }
+    .content li { margin-bottom: 10px; }
 
     .content a {
       color: rgba(255, 255, 255, 0.85);
@@ -2796,19 +2801,15 @@ app.get("/privacy", (req, res) => {
       transition: text-decoration-color 0.2s;
     }
 
-    .content a:hover {
-      text-decoration-color: rgba(255, 255, 255, 0.8);
-    }
-
-    .content strong {
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.85);
-    }
+    .content a:hover { text-decoration-color: rgba(255, 255, 255, 0.8); }
+    .content strong { font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 
     /* Footer */
     footer {
       padding: 40px 60px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 10;
     }
 
     .footer-content {
@@ -2819,15 +2820,8 @@ app.get("/privacy", (req, res) => {
       margin: 0 auto;
     }
 
-    .footer-legal {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.3);
-    }
-
-    .footer-nav {
-      display: flex;
-      gap: 32px;
-    }
+    .footer-legal { font-size: 13px; color: rgba(255, 255, 255, 0.3); }
+    .footer-nav { display: flex; gap: 32px; }
 
     .footer-nav a {
       color: rgba(255, 255, 255, 0.4);
@@ -2836,9 +2830,7 @@ app.get("/privacy", (req, res) => {
       transition: color 0.2s ease;
     }
 
-    .footer-nav a:hover {
-      color: rgba(255, 255, 255, 0.8);
-    }
+    .footer-nav a:hover { color: rgba(255, 255, 255, 0.8); }
 
     @media (max-width: 768px) {
       nav { padding: 20px 24px; }
@@ -2851,6 +2843,13 @@ app.get("/privacy", (req, res) => {
   </style>
 </head>
 <body>
+
+  <div class="slideshow">
+    <div class="slideshow-image active" style="background-image: url('/images/office1.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office2.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office3.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office4.png')"></div>
+  </div>
 
   <nav>
     <a href="${baseUrl}/landing" class="logo">RevuNote</a>
@@ -2870,7 +2869,6 @@ app.get("/privacy", (req, res) => {
       <p>By accessing or using the Service, you agree to the practices described in this Privacy Policy.</p>
 
       <h2>1. Information We Collect</h2>
-
       <h3>1.1 Information You Provide Directly</h3>
       <p>We collect information you voluntarily provide, including:</p>
       <ul>
@@ -2978,6 +2976,16 @@ app.get("/privacy", (req, res) => {
       </nav>
     </div>
   </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slideshow-image');
+    let cur = 0;
+    setInterval(() => {
+      slides[cur].classList.remove('active');
+      cur = (cur + 1) % slides.length;
+      slides[cur].classList.add('active');
+    }, 5000);
+  </script>
 
 </body>
 </html>`);
