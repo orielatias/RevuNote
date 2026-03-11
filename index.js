@@ -1339,6 +1339,12 @@ app.get("/auth", (req, res) => {
       overflow-x: hidden;
     }
 
+    /* Slideshow */
+    .slideshow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+    .slideshow-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 2s ease-in-out; }
+    .slideshow-image.active { opacity: 0.75; }
+    .slideshow::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(10,10,10,0.1) 0%, rgba(26,26,46,0.2) 100%); z-index: 1; }
+
     /* Navigation */
     nav {
       position: fixed;
@@ -1353,19 +1359,8 @@ app.get("/auth", (req, res) => {
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .logo { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #ffffff; text-decoration: none; }
+    .nav-links { display: flex; gap: 8px; align-items: center; }
 
     .nav-links a {
       color: rgba(255, 255, 255, 0.65);
@@ -1391,6 +1386,8 @@ app.get("/auth", (req, res) => {
       align-items: center;
       justify-content: center;
       padding: 120px 60px 80px;
+      position: relative;
+      z-index: 10;
     }
 
     .auth-container {
@@ -1416,16 +1413,15 @@ app.get("/auth", (req, res) => {
       font-weight: 400;
     }
 
-    /* Auth Card */
     .auth-box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
       padding: 48px 40px;
       margin-bottom: 24px;
+      backdrop-filter: blur(8px);
     }
 
-    /* Error */
     .error {
       background: rgba(153, 27, 27, 0.2);
       border: 1px solid rgba(252, 165, 165, 0.3);
@@ -1439,7 +1435,6 @@ app.get("/auth", (req, res) => {
       border-radius: 8px;
     }
 
-    /* Google Button */
     .google-btn {
       display: inline-flex;
       align-items: center;
@@ -1461,7 +1456,7 @@ app.get("/auth", (req, res) => {
 
     .google-btn:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.2);
+      box-shadow: 0 12px 40px rgba(255, 255, 255, 0.25);
     }
 
     .google-btn:disabled {
@@ -1485,34 +1480,19 @@ app.get("/auth", (req, res) => {
       transition: all 0.2s;
     }
 
-    .terms a:hover {
-      color: rgba(255, 255, 255, 0.9);
-      text-decoration-color: rgba(255, 255, 255, 0.6);
-    }
+    .terms a:hover { color: rgba(255, 255, 255, 0.9); text-decoration-color: rgba(255, 255, 255, 0.6); }
 
     /* Footer */
     footer {
       padding: 40px 60px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      z-index: 10;
     }
 
-    .footer-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .footer-legal {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.3);
-    }
-
-    .footer-nav {
-      display: flex;
-      gap: 32px;
-    }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; }
+    .footer-legal { font-size: 13px; color: rgba(255, 255, 255, 0.3); }
+    .footer-nav { display: flex; gap: 32px; }
 
     .footer-nav a {
       color: rgba(255, 255, 255, 0.4);
@@ -1521,9 +1501,7 @@ app.get("/auth", (req, res) => {
       transition: color 0.2s ease;
     }
 
-    .footer-nav a:hover {
-      color: rgba(255, 255, 255, 0.8);
-    }
+    .footer-nav a:hover { color: rgba(255, 255, 255, 0.8); }
 
     @media (max-width: 768px) {
       nav { padding: 20px 24px; }
@@ -1536,6 +1514,13 @@ app.get("/auth", (req, res) => {
   </style>
 </head>
 <body>
+
+  <div class="slideshow">
+    <div class="slideshow-image active" style="background-image: url('/images/office1.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office2.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office3.png')"></div>
+    <div class="slideshow-image" style="background-image: url('/images/office4.png')"></div>
+  </div>
 
   <nav>
     <a href="${baseUrl}/landing" class="logo">RevuNote</a>
@@ -1583,6 +1568,15 @@ app.get("/auth", (req, res) => {
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // Slideshow
+    const slides = document.querySelectorAll('.slideshow-image');
+    let cur = 0;
+    setInterval(() => {
+      slides[cur].classList.remove('active');
+      cur = (cur + 1) % slides.length;
+      slides[cur].classList.add('active');
+    }, 5000);
+
     const { createClient } = supabase;
     const client = createClient("${supabaseUrl}", "${supabaseAnonKey}");
     let activeSession = null;
