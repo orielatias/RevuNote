@@ -2835,7 +2835,7 @@ app.get("/privacy", (req, res) => {
         <li>Extracted text and metadata may be retained to provide ongoing service functionality.</li>
         <li>OAuth tokens are retained only as long as your account is active and are deleted or invalidated when your account is removed or you revoke access.</li>
         <li>You may revoke RevuNote's access to your Google account at any time by visiting <a href="https://myaccount.google.com/permissions" target="_blank">Google Account Permissions</a>.</li>
-        <li>To request deletion of all your RevuNote data, email us at <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a>. We will process your request within 30 days.</li>
+        <li>To request deletion of all your RevuNote data, email us at <a href="mailto:oriela@revunotetyh.space">oriela@revunotetyh.space</a>. We will process your request within 30 days.</li>
       </ul>
 
       <h2>6. Third-Party Services</h2>
@@ -2855,7 +2855,7 @@ app.get("/privacy", (req, res) => {
         <li>Request correction or deletion of your data</li>
         <li>Withdraw consent or revoke authorized Google integrations at any time via <a href="https://myaccount.google.com/permissions" target="_blank">Google Account Permissions</a></li>
       </ul>
-      <p>To exercise these rights, contact us at <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a>.</p>
+      <p>To exercise these rights, contact us at <a href="mailto:oriela@revunotetyh.space">oriela@revunotetyh.space</a>.</p>
 
       <h2>8. Children's Privacy</h2>
       <p>RevuNote is not intended for individuals under the age of 13. We do not knowingly collect personal information from children.</p>
@@ -2866,7 +2866,7 @@ app.get("/privacy", (req, res) => {
       <h2>10. Contact Information</h2>
       <p>If you have questions or concerns regarding this Privacy Policy or our data practices, please contact:</p>
       <p><strong>RevuNote</strong><br>
-      Email: <a href="mailto:info@revunotetyh.space">info@revunotetyh.space</a></p>
+      Email: <a href="mailto:oriela@revunotetyh.space">oriela@revunotetyh.space</a></p>
     </div>
   </main>
 
