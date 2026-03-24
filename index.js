@@ -696,7 +696,7 @@ app.get("/whatsapp-connect", async (req, res) => {
             options: {
               redirectTo: "${baseUrl}/whatsapp-connect?token=${token}",
               queryParams: { access_type: "offline", prompt: "consent",
-                scope: "openid email profile https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar"
+                scope: "openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar"
               }
             }
           });
@@ -1613,7 +1613,7 @@ app.get("/auth", (req, res) => {
             queryParams: {
               access_type: 'offline',
               prompt: 'consent',
-              scope: 'openid email profile https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/calendar'
+              scope: 'openid email profile https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar'
             }
           }
         });
