@@ -460,7 +460,6 @@ app.post("/api/drive/create-file", async (req, res) => {
       return res.status(400).json({ error: "userId, fileName, and fileContent are required" });
     }
 
-    // Get token (same logic)
     const { data: user } = await supabaseAdmin
       .from("user_connections")
       .select("google_access_token, google_refresh_token, google_token_expires_at")
@@ -473,7 +472,6 @@ app.post("/api/drive/create-file", async (req, res) => {
 
     let accessToken = user.google_access_token;
     
-    // Refresh if needed (same logic)
     if (user.google_token_expires_at) {
       const expiresAt = new Date(user.google_token_expires_at);
       const now = new Date();
@@ -488,28 +486,26 @@ app.post("/api/drive/create-file", async (req, res) => {
             refresh_token: user.google_refresh_token,
             grant_type: "refresh_token",
           }),
-          {
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          }
+          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
         );
 
         accessToken = tokenResponse.data.access_token;
 
-        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        const newExpiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
         await supabaseAdmin
           .from("user_connections")
           .update({
             google_access_token: accessToken,
-            google_token_expires_at: expiresAt.toISOString(),
+            google_token_expires_at: newExpiresAt.toISOString(),
           })
           .eq("user_id", userId);
       }
     }
 
-    // Create multipart upload
     const boundary = "foo_bar_baz";
     const metadata = {
-      name: fileName,
+      name: fileName.replace(/\.txt$/i, ''),
+      mimeType: "application/vnd.google-apps.document",
       ...(folderId && { parents: [folderId] })
     };
 
