@@ -398,6 +398,70 @@ app.post("/api/drive/create-folder", async (req, res) => {
   }
 });
 
+// Get or create the user's RevuNote folder
+app.post("/api/drive/ensure-revunote-folder", async (req, res) => {
+  try {
+    const { userId } = req.body;
+    if (!userId) return res.status(400).json({ error: "userId required" });
+
+    // Check if folder already exists in DB
+    const { data: user } = await supabaseAdmin
+      .from("user_connections")
+      .select("revunote_folder_id, google_access_token, google_refresh_token, google_token_expires_at")
+      .eq("user_id", userId)
+      .single();
+
+    if (user?.revunote_folder_id) {
+      return res.json({ folderId: user.revunote_folder_id });
+    }
+
+    // Need to create folder — get fresh token first
+    let accessToken = user.google_access_token;
+    if (user.google_token_expires_at) {
+      const expiresAt = new Date(user.google_token_expires_at);
+      if (expiresAt <= new Date(Date.now() + 5 * 60000)) {
+        const tokenResponse = await axios.post(
+          "https://oauth2.googleapis.com/token",
+          new URLSearchParams({
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            refresh_token: user.google_refresh_token,
+            grant_type: "refresh_token",
+          }),
+          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
+        );
+        accessToken = tokenResponse.data.access_token;
+        const newExpiry = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        await supabaseAdmin.from("user_connections").update({
+          google_access_token: accessToken,
+          google_token_expires_at: newExpiry.toISOString()
+        }).eq("user_id", userId);
+      }
+    }
+
+    // Create RevuNote folder
+    const response = await axios.post(
+      "https://www.googleapis.com/drive/v3/files",
+      { name: "RevuNote", mimeType: "application/vnd.google-apps.folder" },
+      { headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" } }
+    );
+
+    const folderId = response.data.id;
+
+    // Store folder ID in Supabase
+    await supabaseAdmin
+      .from("user_connections")
+      .update({ revunote_folder_id: folderId })
+      .eq("user_id", userId);
+
+    return res.json({ folderId });
+
+  } catch (error) {
+    console.error("Error ensuring RevuNote folder:", error.response?.data || error.message);
+    return res.status(500).json({ error: error.response?.data?.error?.message || error.message });
+  }
+});
+
 // Create file from text
 app.post("/api/drive/create-file", async (req, res) => {
   try {
