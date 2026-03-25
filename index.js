@@ -219,13 +219,12 @@ const upload = multer({
 // List folders
 app.post("/api/drive/list-folders", async (req, res) => {
   try {
-    const { userId } = req.body;
+    const { userId, parentId } = req.body;
 
     if (!userId) {
       return res.status(400).json({ error: "userId is required" });
     }
 
-    // Get user's token
     const { data: user } = await supabaseAdmin
       .from("user_connections")
       .select("google_access_token, google_refresh_token, google_token_expires_at")
@@ -236,7 +235,6 @@ app.post("/api/drive/list-folders", async (req, res) => {
       return res.status(404).json({ error: "No Google credentials found" });
     }
 
-    // Check if token is still valid, refresh if needed
     let accessToken = user.google_access_token;
     
     if (user.google_token_expires_at) {
@@ -245,7 +243,6 @@ app.post("/api/drive/list-folders", async (req, res) => {
       const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60000);
 
       if (expiresAt <= fiveMinutesFromNow) {
-        // Refresh the token
         const tokenResponse = await axios.post(
           "https://oauth2.googleapis.com/token",
           new URLSearchParams({
@@ -254,34 +251,31 @@ app.post("/api/drive/list-folders", async (req, res) => {
             refresh_token: user.google_refresh_token,
             grant_type: "refresh_token",
           }),
-          {
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          }
+          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
         );
 
         accessToken = tokenResponse.data.access_token;
 
-        // Update token in database
-        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        const newExpiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
         await supabaseAdmin
           .from("user_connections")
           .update({
             google_access_token: accessToken,
-            google_token_expires_at: expiresAt.toISOString(),
+            google_token_expires_at: newExpiresAt.toISOString(),
           })
           .eq("user_id", userId);
       }
     }
 
-// Fetch ALL folders with pagination
+    const parent = parentId || 'root';
     let allFolders = [];
     let pageToken = null;
 
     do {
       const params = {
-        q: "mimeType='application/vnd.google-apps.folder' and trashed=false and 'me' in owners",
+        q: `mimeType='application/vnd.google-apps.folder' and trashed=false and '${parent}' in parents`,
         fields: "files(id,name),nextPageToken",
-        pageSize: 100 // Max per page
+        pageSize: 100
       };
 
       if (pageToken) {
@@ -292,9 +286,7 @@ app.post("/api/drive/list-folders", async (req, res) => {
         "https://www.googleapis.com/drive/v3/files",
         {
           params,
-          headers: {
-            Authorization: `Bearer ${accessToken}`
-          }
+          headers: { Authorization: `Bearer ${accessToken}` }
         }
       );
 
@@ -320,13 +312,12 @@ app.post("/api/drive/list-folders", async (req, res) => {
 // Create folder
 app.post("/api/drive/create-folder", async (req, res) => {
   try {
-    const { userId, folderName } = req.body;
+    const { userId, folderName, parentId } = req.body;
 
     if (!userId || !folderName) {
       return res.status(400).json({ error: "userId and folderName are required" });
     }
 
-    // Get user's token (same refresh logic as above)
     const { data: user } = await supabaseAdmin
       .from("user_connections")
       .select("google_access_token, google_refresh_token, google_token_expires_at")
@@ -339,7 +330,6 @@ app.post("/api/drive/create-folder", async (req, res) => {
 
     let accessToken = user.google_access_token;
     
-    // Check/refresh token (same logic as list-folders)
     if (user.google_token_expires_at) {
       const expiresAt = new Date(user.google_token_expires_at);
       const now = new Date();
@@ -354,19 +344,17 @@ app.post("/api/drive/create-folder", async (req, res) => {
             refresh_token: user.google_refresh_token,
             grant_type: "refresh_token",
           }),
-          {
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          }
+          { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
         );
 
         accessToken = tokenResponse.data.access_token;
 
-        const expiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
+        const newExpiresAt = new Date(Date.now() + (tokenResponse.data.expires_in || 3600) * 1000);
         await supabaseAdmin
           .from("user_connections")
           .update({
             google_access_token: accessToken,
-            google_token_expires_at: expiresAt.toISOString(),
+            google_token_expires_at: newExpiresAt.toISOString(),
           })
           .eq("user_id", userId);
       }
@@ -377,7 +365,8 @@ app.post("/api/drive/create-folder", async (req, res) => {
       "https://www.googleapis.com/drive/v3/files",
       {
         name: folderName,
-        mimeType: "application/vnd.google-apps.folder"
+        mimeType: "application/vnd.google-apps.folder",
+        ...(parentId && { parents: [parentId] })
       },
       {
         headers: {
