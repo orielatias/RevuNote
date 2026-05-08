@@ -1,0 +1,31 @@
+{
+  "timeZone": "America/New_York",
+  "exceptionLogging": "CLOUD",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/documents.currentonly",
+    "https://www.googleapis.com/auth/script.container.ui",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/script.external_request"
+  ],
+  "urlFetchWhitelist": [
+    "https://revunote-n8n.onrender.com/"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Revu Automation",
+      "logoUrl": "https://n8n.io/favicon.ico",
+      "layoutProperties": {
+        "primaryColor": "#4285F4"
+      },
+      "useLocaleFromApp": true
+    },
+    "docs": {
+      "homepageTrigger": {
+        "runFunction": "onOpen",
+        "enabled": true
+      }
+    }
+  }
+}

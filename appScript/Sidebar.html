@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0a0a0a;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 24px 20px;
+      font-weight: 400;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 4px;
+      padding: 2px 7px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Section title */
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* Description */
+    .description {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.65;
+      margin-bottom: 24px;
+      font-weight: 300;
+    }
+
+    /* Info card */
+    .info-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .info-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      opacity: 0.5;
+    }
+
+    .info-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+    }
+
+    .info-text strong {
+      color: rgba(255,255,255,0.75);
+      font-weight: 500;
+    }
+
+    /* Primary button */
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      background: #ffffff;
+      color: #0a0a0a;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'DM Sans', sans-serif;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(255,255,255,0.15);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Secondary button */
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 20px;
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: -0.1px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* Status */
+    #status {
+      margin-top: 16px;
+      padding: 13px 15px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      border-radius: 8px;
+      display: none;
+      font-weight: 400;
+    }
+
+    #status.visible {
+      display: block;
+    }
+
+    #status.processing {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.5);
+    }
+
+    #status.success {
+      background: rgba(134, 239, 172, 0.08);
+      border: 1px solid rgba(134, 239, 172, 0.2);
+      color: #86efac;
+    }
+
+    #status.error {
+      background: rgba(252, 165, 165, 0.08);
+      border: 1px solid rgba(252, 165, 165, 0.2);
+      color: #fca5a5;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0,0,0,0.15);
+      border-top: 2px solid #0a0a0a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      margin: 24px 0;
+    }
+
+    /* Footer */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: #0a0a0a;
+    }
+
+    .footer-link {
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      width: 100%;
+      text-align: left;
+      padding: 0;
+    }
+
+    .footer-link:hover {
+      color: rgba(255,255,255,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">RevuNote</div>
+    <div class="badge">AI</div>
+  </div>
+
+  <div class="section-title">Document Organizer</div>
+
+  <p class="description">
+    Send this document to the AI sorter to automatically categorize and file it in your Google Drive.
+  </p>
+
+  <div class="info-card">
+    <svg class="info-icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="10" cy="10" r="8" stroke="white" stroke-width="1.5"/>
+      <path d="M10 9v5M10 7v.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <div class="info-text">
+      <strong>First time?</strong> Sign in to RevuNote to enable automatic organization and Drive filing.
+    </div>
+  </div>
+
+  <button class="btn-primary" id="send-btn" onclick="sendToN8N()">
+    Send to AI Sorter
+  </button>
+
+  <button class="btn-secondary" onclick="openSignIn()">
+    Sign in to RevuNote
+  </button>
+
+  <div id="status"></div>
+
+  <div class="footer">
+    <button class="footer-link" onclick="window.open('https://revunotetyh.space/privacy', '_blank')">
+      Privacy Policy · revunotetyh.space
+    </button>
+  </div>
+
+  <script>
+    function sendToN8N() {
+      const btn = document.getElementById('send-btn');
+      const status = document.getElementById('status');
+
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div>Processing...';
+
+      status.className = 'visible processing';
+      status.textContent = 'Analyzing and organizing your document...';
+
+      google.script.run
+        .withSuccessHandler(msg => {
+          btn.disabled = false;
+          btn.innerHTML = 'Send to AI Sorter';
+          status.className = 'visible success';
+          status.textContent = msg;
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.innerHTML = 'Send to AI Sorter';
+          status.className = 'visible error';
+          status.textContent = 'Error: ' + err.message;
+        })
+        .triggerN8N();
+    }
+
+    function openSignIn() {
+      window.open('https://revunotetyh.space/auth', '_blank');
+    }
+  </script>
+</body>
+</html>
